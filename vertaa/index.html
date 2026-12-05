@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vertaa vaihtoehtoja painotetuilla kriteereillä.">
+  <title>Vertaa · Päätösvertailu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171d36;
+      --muted: #555d73;
+      --border: #dce1ed;
+      --surface: #fff;
+      --accent: #4034c4;
+      --accent-dark: #3026a1;
+      --soft: #eeecfd;
+      --navy: #1b2041;
+      --light-ink: #c9cde6;
+      --chart: #b7adff;
+      --radius: 1.15rem;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #f5f6fb; color: var(--ink); line-height: 1.5; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    input, textarea { min-width: 0; color: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #6253e0; outline-offset: 3px; }
+
+    .shell { width: min(91%, 80rem); margin-inline: auto; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar .shell { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.1rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; font-size: 1.2rem; font-weight: 780; letter-spacing: -.035em; }
+    .mark { width: 2rem; height: 2rem; display: flex; align-items: flex-end; justify-content: center; gap: .15rem; padding: .5rem; border-radius: .6rem; background: var(--accent); }
+    .mark i { width: .21rem; height: 45%; border-radius: 2px; background: #fff; }
+    .mark i:nth-child(2) { height: 72%; }
+    .mark i:nth-child(3) { height: 100%; }
+    .save-state { display: flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--muted); text-align: right; }
+    .save-state::before { content: ""; flex: 0 0 .45rem; height: .45rem; border-radius: 50%; background: #17836a; }
+    .save-state[data-error]::before { background: #b33a3a; }
+
+    .intro { padding-block: clamp(2.4rem, 5vw, 4.35rem) 2rem; display: flex; justify-content: space-between; align-items: end; gap: 1rem 2rem; flex-wrap: wrap; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.4rem, 5.25vw, 4.35rem); line-height: 1.02; letter-spacing: -.065em; font-weight: 800; }
+    .intro p { color: var(--muted); margin-top: .8rem; font-size: 1.05rem; }
+    h2 { font-size: 1.18rem; line-height: 1.2; letter-spacing: -.025em; }
+    .actions { display: flex; }
+    .button { border: 1px solid transparent; border-radius: .55rem; padding: .48rem .8rem; min-height: 2.5rem; font-size: .875rem; font-weight: 700; }
+    .button.primary { color: #fff; background: var(--accent); }
+    .button.primary:hover { background: var(--accent-dark); }
+    .button.secondary { color: var(--accent-dark); background: var(--surface); border-color: var(--border); }
+    .button.secondary:hover { background: var(--soft); border-color: #c5bef7; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .45fr); grid-template-areas: "setup results" "matrix results"; align-items: start; gap: 1rem; padding-bottom: 3rem; }
+    .setup { grid-area: setup; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .setup-card, .matrix-header { padding: clamp(1rem, 2.2vw, 1.4rem); }
+    .card-note { color: var(--muted); font-size: .875rem; margin-top: .45rem; }
+    .add-form { display: flex; align-items: stretch; gap: .45rem; margin-top: 1rem; }
+    .field { width: 100%; border: 1px solid #cfd5e4; border-radius: .5rem; background: var(--surface); padding: .45rem .6rem; font-size: .875rem; line-height: 1.4; }
+    .field::placeholder { color: #60677d; opacity: 1; }
+    .entries { list-style: none; padding: 0; margin: 0; }
+    .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .36rem .45rem; padding-top: .7rem; margin-top: .7rem; border-top: 1px solid #e8ebf3; }
+    .entry label { min-width: 0; }
+    .icon-button { min-width: 2.2rem; min-height: 2.2rem; font-size: 1.25rem; line-height: 1; color: var(--muted); border: none; border-radius: .4rem; background: transparent; }
+    .icon-button:hover { color: #922b39; background: #fcedef; }
+    .weight { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(2rem, 1fr) 3.65rem; gap: .55rem; align-items: center; font-size: .875rem; color: var(--muted); }
+    .weight input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+    .weight .field { padding-inline: .35rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+    .matrix { grid-area: matrix; overflow: hidden; }
+    .matrix-scroll { max-width: 100%; overflow-x: auto; }
+    .matrix-scroll:focus-visible { outline-offset: -3px; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .875rem; }
+    th, td { padding: .75rem; border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
+    thead th { background: #f4f3fc; font-weight: 700; }
+    tr > :first-child { position: sticky; left: 0; z-index: 1; width: 24%; min-width: 7rem; max-width: 12rem; border-right: 1px solid var(--border); }
+    tbody th { background: #f8f9fd; }
+    tr > :not(:first-child) { min-width: 9.5rem; max-width: 22rem; }
+    th, .ranking-name, .reasons dt { overflow-wrap: anywhere; }
+    .row-weight { display: block; margin-top: .25rem; color: var(--muted); font-size: .8125rem; font-weight: 500; }
+    .score-cell { display: grid; gap: .42rem; }
+    .score-input { width: 4.4rem; font-variant-numeric: tabular-nums; }
+    .score-cell textarea { min-height: 3.35rem; width: 100%; resize: vertical; }
+    .field[aria-invalid="true"] { border-color: #ad3333; outline-color: #ad3333; }
+    .field-error { color: #942525; font-size: .8125rem; }
+    .placeholder { margin: 0 clamp(1rem, 2.2vw, 1.4rem) clamp(1rem, 2.2vw, 1.4rem); border: 1px dashed #cbd1e7; border-radius: .7rem; background: #fafaff; padding: 1.05rem; color: var(--muted); font-size: .875rem; }
+
+    .results { grid-area: results; background: var(--navy); color: #fff; border: 1px solid #252b55; border-radius: var(--radius); padding: clamp(1.05rem, 2.4vw, 1.55rem); min-width: 0; }
+    .results h2 { font-size: 1.36rem; }
+    .results .card-note, .result-status { color: var(--light-ink); }
+    .result-status { font-size: .875rem; margin-top: .95rem; }
+    .results-list { margin: .95rem 0 0; padding: 0; list-style: none; }
+    .results-list:empty { display: none; }
+    .result-item { border-top: 1px solid #424967; padding: .84rem 0; }
+    .result-item:last-child { padding-bottom: 0; }
+    .ranking-head { display: flex; gap: .55rem; align-items: baseline; }
+    .place { min-width: 1.55rem; color: var(--chart); font-size: .82rem; font-variant-numeric: tabular-nums; }
+    .ranking-name { flex: 1; min-width: 0; font-weight: 700; }
+    .total { flex: none; font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .total small { font-size: .75rem; font-weight: 500; color: var(--light-ink); }
+    .meter { height: .45rem; background: #454b71; border-radius: 1rem; overflow: hidden; margin: .5rem 0 0; }
+    .meter span { display: block; height: 100%; background: var(--chart); border-radius: inherit; }
+    .result-detail { margin-top: .6rem; font-size: .875rem; color: var(--light-ink); }
+    .reasons summary { cursor: pointer; width: fit-content; }
+    .reasons summary:hover { color: #fff; }
+    .reasons dl { margin: .5rem 0 0; }
+    .reasons dt { font-weight: 700; color: #f1f0ff; }
+    .reasons dd { margin: .12rem 0 .5rem; padding-left: .55rem; border-left: 2px solid #555e81; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reasons dd:last-child { margin-bottom: 0; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 64rem) {
+      .setup-card, .matrix-header { padding: 1rem; }
+      .workspace { grid-template-columns: minmax(0, 1fr) minmax(15rem, .48fr); }
+    }
+    @media (max-width: 50rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "matrix" "results"; }
+    }
+    @media (max-width: 34rem) {
+      .setup { grid-template-columns: minmax(0, 1fr); }
+      .field { font-size: 1rem; }
+      th, td { padding: .58rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Vertaa</div>
+      <span class="save-state" id="save-state" role="status">Tallentuu tähän selaimeen</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Päätösvertailu</h1>
+        <p>Lisää vaihtoehdot ja kriteerit, pisteytä ja kokeile eri painotuksia.</p>
+      </div>
+      <div class="actions">
+        <button class="button secondary" id="example" type="button">Kokeile esimerkkiä</button>
+        <button class="button secondary" id="reset" type="button" hidden>Tyhjennä vertailu</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="setup">
+        <section class="card setup-card" aria-labelledby="alternatives-heading">
+          <h2 id="alternatives-heading">Vaihtoehdot</h2>
+          <form id="alternative-form" class="add-form">
+            <label class="sr-only" for="new-alternative">Uuden vaihtoehdon nimi</label>
+            <input id="new-alternative" class="field" placeholder="Vaihtoehdon nimi" maxlength="80" required>
+            <button type="submit" class="button primary" aria-label="Lisää vaihtoehto">Lisää</button>
+          </form>
+          <ul id="alternatives" class="entries"></ul>
+        </section>
+
+        <section class="card setup-card" aria-labelledby="criteria-heading">
+          <h2 id="criteria-heading">Kriteerit ja painot</h2>
+          <form id="criterion-form" class="add-form">
+            <label class="sr-only" for="new-criterion">Uuden kriteerin nimi</label>
+            <input id="new-criterion" class="field" placeholder="Kriteerin nimi" maxlength="80" required>
+            <button type="submit" class="button primary" aria-label="Lisää kriteeri">Lisää</button>
+          </form>
+          <ul id="criteria" class="entries"></ul>
+          <p id="weight-note" class="card-note" hidden>Painot suhteutetaan toisiinsa. Paino 0 jättää kriteerin laskennan ulkopuolelle.</p>
+        </section>
+      </div>
+
+      <section class="card matrix" aria-labelledby="matrix-heading">
+        <div class="matrix-header">
+          <h2 id="matrix-heading">Pisteet ja perustelut</h2>
+          <p class="card-note">Pisteytä asteikolla 0–10. Suurempi pistemäärä on aina parempi.</p>
+        </div>
+        <p class="placeholder" id="matrix-empty">Lisää vaihtoehto ja kriteeri, niin voit aloittaa pisteytyksen.</p>
+        <div class="matrix-scroll" id="matrix-scroll" role="region" aria-label="Pisteytystaulukko" tabindex="0" hidden>
+          <table id="matrix-table" aria-labelledby="matrix-heading"></table>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="results-heading">
+        <h2 id="results-heading">Vertailutulos</h2>
+        <p class="card-note">Painotettu kokonaispistemäärä asteikolla 0–100.</p>
+        <p class="result-status" id="result-status" aria-live="polite"></p>
+        <ul class="results-list" id="results-list" aria-label="Vaihtoehtojen vertailutulokset"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const storageKey = "frnit.vertaa.comparison.v1";
+    const format = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 2 });
+    const byId = (id) => document.getElementById(id);
+    const emptyState = () => ({ alternatives: [], criteria: [], ratings: {} });
+    const openReasons = new Set();
+
+    function readState() {
+      const saved = localStorage.getItem(storageKey);
+      if (saved === null) return emptyState();
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed?.alternatives) || !Array.isArray(parsed.criteria) || !parsed.ratings) {
+        throw new Error("Tuntematon tallennusmuoto");
+      }
+      return parsed;
+    }
+
+    let state;
+    try {
+      state = readState();
+    } catch {
+      state = emptyState();
+      showSaveStatus("Tallennusta ei voitu avata", true);
+    }
+
+    function showSaveStatus(message, failed = false) {
+      const element = byId("save-state");
+      if (element.textContent !== message) element.textContent = message;
+      element.toggleAttribute("data-error", failed);
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        showSaveStatus("Tallentuu tähän selaimeen");
+      } catch {
+        showSaveStatus("Tallennus ei onnistunut", true);
+      }
+    }
+
+    function el(tag, className, label) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (label !== undefined) element.textContent = label;
+      return element;
+    }
+
+    function rating(alternative, criterion) {
+      return state.ratings[alternative.id]?.[criterion.id];
+    }
+
+    function updateRating(alternative, criterion, changes) {
+      const ratings = state.ratings[alternative.id] ??= {};
+      const current = ratings[criterion.id] ?? { score: null, reason: "" };
+      ratings[criterion.id] = { ...current, ...changes };
+      save();
+      renderResults();
+    }
+
+    function bindAddForm(formId, inputId, type) {
+      const input = byId(inputId);
+      input.addEventListener("input", () => input.setCustomValidity(""));
+      byId(formId).addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) {
+          input.setCustomValidity("Anna nimi.");
+          input.reportValidity();
+          return;
+        }
+
+        const entry = { id: crypto.randomUUID(), name };
+        if (type === "criteria") entry.weight = 50;
+        state[type].push(entry);
+        input.value = "";
+        save();
+        render();
+        input.focus();
+      });
+    }
+
+    function deleteEntry(entry, type) {
+      const isCriterion = type === "criteria";
+      const hasRatings = isCriterion
+        ? Object.values(state.ratings).some((ratings) => ratings[entry.id])
+        : Object.keys(state.ratings[entry.id] ?? {}).length > 0;
+      if (hasRatings && !window.confirm(`Poistetaanko ”${entry.name}” pisteineen ja perusteluineen?`)) return;
+
+      state[type] = state[type].filter((item) => item.id !== entry.id);
+      if (isCriterion) {
+        for (const ratings of Object.values(state.ratings)) delete ratings[entry.id];
+      } else {
+        delete state.ratings[entry.id];
+        openReasons.delete(entry.id);
+      }
+      save();
+      render();
+      byId(isCriterion ? "new-criterion" : "new-alternative").focus();
+    }
+
+    function entryRow(entry, type) {
+      const isCriterion = type === "criteria";
+      const noun = isCriterion ? "Kriteerin" : "Vaihtoehdon";
+      const item = el("li", "entry");
+      const name = el("input", "field");
+      name.value = entry.name;
+      name.maxLength = 80;
+      name.setAttribute("aria-label", `${noun} nimi (${entry.name})`);
+      const remove = el("button", "icon-button", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Poista ${entry.name}`);
+      remove.addEventListener("click", () => deleteEntry(entry, type));
+      item.append(name, remove);
+      name.addEventListener("input", () => {
+        const updatedName = name.value.trim();
+        if (!updatedName || updatedName === entry.name) return;
+        entry.name = updatedName;
+        name.setAttribute("aria-label", `${noun} nimi (${entry.name})`);
+        remove.setAttribute("aria-label", `Poista ${entry.name}`);
+        if (isCriterion) setWeightLabels();
+        save();
+        renderMatrix();
+        renderResults();
+      });
+
+      name.addEventListener("blur", () => { name.value = entry.name; });
+      if (!isCriterion) return item;
+      const weight = el("div", "weight");
+      const weightName = el("label", "", "Paino");
+      const slider = el("input");
+      const number = el("input", "field");
+      for (const [control, inputType] of [[slider, "range"], [number, "number"]]) {
+        control.type = inputType;
+        control.min = "0";
+        control.max = "100";
+        control.step = "1";
+        control.value = entry.weight;
+      }
+      slider.id = `weight-${entry.id}`;
+      weightName.htmlFor = slider.id;
+      function setWeightLabels() {
+        slider.setAttribute("aria-label", `Paino, ${entry.name}`);
+        number.setAttribute("aria-label", `Paino lukuna, ${entry.name}`);
+      }
+      setWeightLabels();
+
+      function commitWeight(value) {
+        entry.weight = value;
+        const rowWeight = byId(`row-weight-${entry.id}`);
+        if (rowWeight) rowWeight.textContent = `Paino ${value}`;
+        save();
+        renderResults();
+      }
+
+      slider.addEventListener("input", () => {
+        number.value = slider.value;
+        number.removeAttribute("aria-invalid");
+        commitWeight(slider.valueAsNumber);
+      });
+      number.addEventListener("input", () => {
+        if (number.value === "" || !number.validity.valid) {
+          number.setAttribute("aria-invalid", "true");
+          return;
+        }
+        number.removeAttribute("aria-invalid");
+        slider.value = number.value;
+        commitWeight(number.valueAsNumber);
+      });
+      number.addEventListener("change", () => {
+        const value = Number.isFinite(number.valueAsNumber)
+          ? Math.min(100, Math.max(0, Math.round(number.valueAsNumber)))
+          : entry.weight;
+        number.value = value;
+        slider.value = value;
+        number.removeAttribute("aria-invalid");
+        if (entry.weight !== value) commitWeight(value);
+      });
+      number.addEventListener("blur", () => {
+        number.value = entry.weight;
+        number.removeAttribute("aria-invalid");
+      });
+      weight.append(weightName, slider, number);
+      item.append(weight);
+      return item;
+    }
+
+    function scoreCell(alternative, criterion) {
+      const cell = el("td");
+      const fields = el("div", "score-cell");
+      const saved = rating(alternative, criterion);
+      const score = el("input", "field score-input");
+      score.type = "number";
+      score.min = "0";
+      score.max = "10";
+      score.step = "1";
+      score.inputMode = "numeric";
+      score.placeholder = "0–10";
+      score.value = saved?.score ?? "";
+      score.setAttribute("aria-label", `Pisteet, ${alternative.name}, ${criterion.name}`);
+
+      const error = el("span", "field-error", "Anna kokonaisluku 0–10.");
+      error.id = `error-${alternative.id}-${criterion.id}`;
+      error.hidden = true;
+      score.setAttribute("aria-describedby", error.id);
+      score.addEventListener("input", () => {
+        const invalid = !score.validity.valid;
+        error.hidden = !invalid;
+        if (invalid) score.setAttribute("aria-invalid", "true");
+        else score.removeAttribute("aria-invalid");
+        const value = !invalid && score.value !== "" ? score.valueAsNumber : null;
+        updateRating(alternative, criterion, { score: value });
+      });
+
+      const reason = el("textarea", "field");
+      reason.rows = 2;
+      reason.maxLength = 600;
+      reason.placeholder = "Perustelu";
+      reason.value = saved?.reason ?? "";
+      reason.setAttribute("aria-label", `Perustelu, ${alternative.name}, ${criterion.name}`);
+      reason.addEventListener("input", () => updateRating(alternative, criterion, { reason: reason.value }));
+      fields.append(score, error, reason);
+      cell.append(fields);
+      return cell;
+    }
+
+    function renderMatrix() {
+      const { alternatives, criteria } = state;
+      const visible = alternatives.length > 0 && criteria.length > 0;
+      byId("matrix-scroll").hidden = !visible;
+      byId("matrix-empty").hidden = visible;
+      const table = byId("matrix-table");
+      table.replaceChildren();
+      if (!visible) return;
+
+      const header = table.createTHead().insertRow();
+      const firstHeading = el("th", "", "Kriteeri");
+      firstHeading.scope = "col";
+      header.append(firstHeading);
+      for (const alternative of alternatives) {
+        const heading = el("th", "", alternative.name);
+        heading.scope = "col";
+        header.append(heading);
+      }
+
+      const body = table.createTBody();
+      for (const criterion of criteria) {
+        const row = body.insertRow();
+        const heading = el("th", "", criterion.name);
+        heading.scope = "row";
+        const weight = el("span", "row-weight", `Paino ${criterion.weight}`);
+        weight.id = `row-weight-${criterion.id}`;
+        heading.append(weight);
+        row.append(heading);
+        for (const alternative of alternatives) row.append(scoreCell(alternative, criterion));
+      }
+    }
+
+    function calculateResults(alternatives, activeCriteria) {
+      const weightSum = activeCriteria.reduce((sum, criterion) => sum + criterion.weight, 0);
+      return alternatives.map((alternative) => {
+        let missing = 0;
+        let points = 0;
+        for (const criterion of activeCriteria) {
+          const score = rating(alternative, criterion)?.score;
+          if (!Number.isInteger(score) || score < 0 || score > 10) {
+            missing++;
+          } else {
+            points += score * criterion.weight;
+          }
+        }
+        const total = weightSum && !missing ? Math.round(points * 1000 / weightSum) / 100 : null;
+        return { alternative, total, missing };
+      }).sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
+    }
+
+    function resultReasons(alternative) {
+      const list = el("dl");
+      for (const criterion of state.criteria) {
+        const reason = rating(alternative, criterion)?.reason.trim();
+        if (reason) list.append(el("dt", "", criterion.name), el("dd", "", reason));
+      }
+      if (!list.childElementCount) return null;
+      const details = el("details", "result-detail reasons");
+      details.open = openReasons.has(alternative.id);
+      details.addEventListener("toggle", () => {
+        if (!details.isConnected) return;
+        if (details.open) openReasons.add(alternative.id);
+        else openReasons.delete(alternative.id);
+      });
+      details.append(el("summary", "", "Perustelut"), list);
+      return details;
+    }
+
+    function renderResults() {
+      const { alternatives, criteria } = state;
+      const activeCriteria = criteria.filter((criterion) => criterion.weight > 0);
+      const status = byId("result-status");
+      const results = calculateResults(alternatives, activeCriteria);
+      let message = "";
+      if (!alternatives.length || !criteria.length) {
+        message = "Tulokset näkyvät tässä, kun pisteytät vaihtoehdot.";
+      } else if (!activeCriteria.length) {
+        message = "Aseta vähintään yhdelle kriteerille paino, joka on suurempi kuin 0.";
+      } else if (results.some(({ missing }) => missing > 0)) {
+        message = "Kokonaispisteet näkyvät, kun vaihtoehdon kaikki painotetut kriteerit on pisteytetty.";
+      }
+      if (message !== status.textContent) status.textContent = message;
+      status.hidden = !message;
+
+      let place = 0;
+      let previousTotal = null;
+      const rows = results.map(({ alternative, total, missing }, index) => {
+        const row = el("li", "result-item");
+        const header = el("div", "ranking-head");
+        if (total !== null) {
+          if (total !== previousTotal) place = index + 1;
+          previousTotal = total;
+          const rank = el("span", "place", `${place}.`);
+          rank.setAttribute("aria-label", `Sija ${place}`);
+          header.append(rank);
+        }
+        header.append(el("span", "ranking-name", alternative.name));
+        row.append(header);
+        if (total !== null) {
+          const points = el("span", "total", format.format(total));
+          points.append(el("small", "", "/100"));
+          header.append(points);
+          const meter = el("div", "meter");
+          meter.setAttribute("aria-hidden", "true");
+          const fill = el("span");
+          fill.style.width = `${total}%`;
+          meter.append(fill);
+          row.append(meter);
+        } else if (missing > 0) {
+          const label = missing === 1 ? "1 arvio puuttuu" : `${missing} arviota puuttuu`;
+          row.append(el("p", "result-detail", label));
+        }
+        const reasons = resultReasons(alternative);
+        if (reasons) row.append(reasons);
+        return row;
+      });
+      byId("results-list").replaceChildren(...rows);
+    }
+
+    function render() {
+      byId("alternatives").replaceChildren(...state.alternatives.map((entry) => entryRow(entry, "alternatives")));
+      byId("criteria").replaceChildren(...state.criteria.map((entry) => entryRow(entry, "criteria")));
+      byId("weight-note").hidden = !state.criteria.length;
+      const hasEntries = state.alternatives.length + state.criteria.length > 0;
+      byId("example").hidden = hasEntries;
+      byId("reset").hidden = !hasEntries;
+      renderMatrix();
+      renderResults();
+    }
+
+    byId("example").addEventListener("click", () => {
+      state = {
+        alternatives: [{ id: "train", name: "Juna" }, { id: "car", name: "Auto" }],
+        criteria: [{ id: "cost", name: "Edullisuus", weight: 60 }, { id: "flexibility", name: "Joustavuus", weight: 40 }],
+        ratings: {
+          train: {
+            cost: { score: 9, reason: "Ennakkolippu on edullinen." },
+            flexibility: { score: 4, reason: "Matka riippuu aikatauluista." }
+          },
+          car: {
+            cost: { score: 5, reason: "Polttoaine ja pysäköinti nostavat hintaa." },
+            flexibility: { score: 9, reason: "Lähtöajan voi valita itse." }
+          }
+        }
+      };
+      save();
+      render();
+      byId("new-alternative").focus();
+    });
+
+    byId("reset").addEventListener("click", () => {
+      if (!window.confirm("Tyhjennetäänkö kaikki vaihtoehdot, kriteerit, pisteet ja perustelut?")) return;
+      state = emptyState();
+      openReasons.clear();
+      save();
+      render();
+      byId("new-alternative").focus();
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      try {
+        state = readState();
+        render();
+      } catch {
+        showSaveStatus("Tallennusta ei voitu avata", true);
+      }
+    });
+
+    bindAddForm("alternative-form", "new-alternative", "alternatives");
+    bindAddForm("criterion-form", "new-criterion", "criteria");
+    render();
+  </script>
+</body>
+</html>
