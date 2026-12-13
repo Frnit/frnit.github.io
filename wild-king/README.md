@@ -1,50 +1,225 @@
 # Wild King – why are casts getting cancelled?
 
-**Goal:** find out why the Wild King encounter cancels spell mechanics (casts shown as `Begin Cast … Canceled` that never complete), and whether this is caused by overlapping boss timers.
+**Goal:** find out why the Wild King boss (unit *Valdrus Blackthorne*) cancels spell mechanics. In the logs these show up as `Begin Cast … Canceled` rows that never complete.
 
-**Status:** open – collecting evidence. Contributions welcome (see [How to help](#how-to-help)).
+**Status:** open – root cause **strongly supported**, not confirmed from the boss script. Last updated 2026-12-13. Contributions welcome (see [How to help](#how-to-help)).
 
-## Update 2026-12-13: analysis of one full report (25 pulls)
+Labels used on this page:
 
-Source: Warcraft Logs report `fWdXQPJrxnjbTy8G`, fights 84–108 (24 wipes, 1 kill), read through the Warcraft Logs API. The boss unit is *Valdrus Blackthorne*. Pull 89 (6 s) is too short and is left out.
-
-### What the data shows
-
-- **40 boss casts were cancelled.** 25 of them are the filler spell Cosmic Wrath. The rest are mechanics: Dread Raven Form 5, Spider Form 3, Dreamfall 3, Convoke the Spirits 2, Thunder Lizard Form 1, Savage Slam 1.
-- **No player caused them.** There are 0 player interrupts in all 25 pulls. The boss's position was taken from the hits it received, and it stood still in all 35 cancels where position data exists.
-- **The mechanics run on fixed timers.** Form changes come at about 20 s, 57 s, 102 s, 139 s, 185 s and 221 s. Dreamfall comes either at about 55–58 s or at about 90–94 s. Convoke the Spirits comes at about 130–181 s.
-- **Cancels happen when two timers come due together.** Almost every mechanic cancel is at about 57 s (Dreamfall vs. a form change) or at about 137–140 s / 217 s (Convoke vs. a form change).
-- **The new cast starts on a ~1.2 s rhythm.** After a cancel, the next cast starts 0 ms (5 cases), about 1.2 s (14), about 2.4 s (16) or about 3.6 s (2) later. Those gaps are whole multiples of about 1.21 s.
-- **The cancelled mechanic is not recast.** It is simply missing for the rest of the pull:
-
-| Pull | Time | Cancelled | Cancelled by | Effect |
-|------|------|-----------|--------------|--------|
-| 84 | 00:58.3 | Dreamfall | Thunder Lizard Form (0 ms) | no Dreamfall in the whole pull |
-| 84 | 02:20.0 | Convoke the Spirits | Thunder Lizard Form (0 ms) | no Convoke in the whole pull |
-| 85 | 00:57.1 | Dreamfall | Thunder Lizard Form (0 ms) | no Dreamfall in the whole pull |
-| 103 | 00:56.6 | Dreamfall | Thunder Lizard Form (0 ms) | no Dreamfall in the whole pull |
-| 108 | 03:37.5 | Convoke the Spirits | Spider Form (0 ms) | no Convoke in the whole pull |
-| 87, 88, 91, 99, 100, 102 | ~00:56–00:58 | form change | Dreamfall (+1.2–2.4 s) | that form change is skipped; the next one comes on the normal timer |
-| 85, 99 | ~02:17–02:18 | form change | Convoke the Spirits (+1.2–2.4 s) | that form change is skipped |
-
-### Revised conclusion (assessment, not confirmed from source code)
-
-The boss has a single cast slot, and its timed mechanics are not queued. When a second mechanic's timer fires while the boss is casting, the current cast is interrupted:
-
-1. If the new spell can start in the same update, it replaces the old one at once (the 0 ms cases).
-2. Otherwise it starts on the boss AI's next update, about 1.2 s later (the gap cases).
-
-Either way, the interrupted mechanic's timer is not restarted, so the mechanic is lost for that pull. Dreamfall and the form change at about 57 s, and Convoke and the form change at about 137–140 s, are the collisions seen most often.
-
-Hypothesis H4 (players, movement) is therefore **ruled out** for this report. H1 and H2 below are **supported**. H3 (Dreamfall sometimes instant) is **not seen** in this report: Dreamfall is always a 3.0 s cast here, and its hits on players are logged as separate instant `Cast` rows 10–80 ms later. The "instant Dreamfall" rows in samples 6 and 8 are probably those per-target rows.
-
-**Likely fix (for whoever maintains the script):** either do not let timed abilities interrupt one another (queue the second one until the current cast ends), or reschedule the interrupted ability when its cast is cancelled.
-
-All timestamps are relative to the start of each boss fight (pull). Source: screenshots of the combat-log *Casts* view, one per sample, in [`images/`](images/).
+- **Confirmed** – read directly from the log data.
+- **Strongly supported** – consistent across both reports, with no counter-examples found.
+- **Hypothesis** – plausible, not yet tested.
+- **Unresolved** – open question.
 
 ---
 
-## 1. Evidence
+## 1. Executive summary
+
+- **Strongly supported:** the boss has one cast slot, and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted.
+- **Confirmed:** the interrupted ability is not retried. For Dreamfall and Convoke the Spirits this means the mechanic does nothing at all for the rest of the pull: no damage, no debuffs and no boss buff.
+- **Confirmed:** the boss's behaviour differs between the two reports.
+
+  | | Report 1 (2026-12-09) | Report 2 (2026-12-11) |
+  |---|---|---|
+  | Dreamfall and Convoke | 3-second casts | instant casts |
+  | What gets interrupted | a form change that starts in the same millisecond can interrupt Dreamfall or Convoke, and the mechanic is lost | when the Dreamfall or Convoke timer comes due, the boss cancels its current cast, fires the instant on its next update (about 1.2 s or 2.4 s later) and starts another cast in the same millisecond |
+  | Dreamfall / Convoke lost | yes, in 3 and 2 pulls | Dreamfall never; Convoke unresolved for one pull |
+
+  The second pattern in report 2 is exactly what screenshots 6 and 8 show.
+- **Confirmed:** the cancels are not caused by players. There are 0 player interrupts in 44 pulls, no stuns or other crowd control on the boss in report 1, and the boss is not moving when the cast starts.
+
+---
+
+## 2. Reports and sample size
+
+| | Report 1 | Report 2 |
+|---|---|---|
+| Warcraft Logs code | `fWdXQPJrxnjbTy8G` | `nhpmVxyHBG2WNPk6` |
+| Report title / date (UTC) | "Dungeons", 2026-12-09 | "Hyjal Summit", 2026-12-11 |
+| Difficulty / size | 3 / 20 | 3 / 20 |
+| Wild King encounter pulls | 24 (fights 84–108 except 89): 23 wipes, 1 kill | 20 (fights 21–41 except 32): 20 wipes |
+| Not counted | fight 89: a 6-second segment with no encounter result | – |
+| Boss casts not completed | 40 (see 5.1) | 18 |
+
+Both reports were read through the Warcraft Logs API (v2). The original eight screenshots are kept in section 11.
+
+---
+
+## 3. Confirmed observations
+
+### 3.1 Report 1: Dreamfall and Convoke lost to a form change
+
+In all five cases, a form change begins in the **same millisecond** and completes about 3 s later. The lost mechanic **never happens later in that pull**. There is no Dreamfall damage (1269185), no per-player Dreamfall events (1327341) and no Dreamfall buff on the boss (1269045).
+
+| Pull | Time | Cancelled | Form that started instead | Effect |
+|---|---|---|---|---|
+| 84 | 00:58.281 | Dreamfall | Thunder Lizard Form | no Dreamfall in the pull (pull lasted 5:22) |
+| 84 | 02:20.032 | Convoke the Spirits | Thunder Lizard Form | no Convoke in the pull |
+| 85 | 00:57.106 | Dreamfall | Thunder Lizard Form | no Dreamfall in the pull (pull lasted 6:40) |
+| 103 | 00:56.603 | Dreamfall | Thunder Lizard Form | no Dreamfall in the pull (pull lasted 11:42) |
+| 108 | 03:37.524 | Convoke the Spirits | Spider Form | no Convoke in the pull |
+
+Dreamfall happens exactly once in each of the other 20 Report 1 encounter pulls except pull 90. Pull 90 (1:59) has no Dreamfall at all and no Dreamfall Begin Cast, with no cancel to explain it (**unresolved**).
+
+### 3.2 Report 2: the current cast is cancelled before an instant Dreamfall or Convoke
+
+- In report 2, Dreamfall (1269045) and Convoke (1269047) **never have a Begin Cast row**: 20 of 20 Dreamfalls and 18 of 18 Convokes are instant.
+- In 10 of the 16 cancels where the boss acts again before the fight ends, the boss's next action is an instant Dreamfall or Convoke, 1.2–1.6 s (8) or about 2.4 s (2) later. The boss usually begins a new cast in the same millisecond (+1–3 ms).
+
+Example, pull 24:
+
+```text
+00:54.674  Begin Cast  Cosmic Wrath        – not completed
+00:55.880  Cast        Dreamfall            (instant, +1.206 s)
+00:55.882  Begin Cast  Cosmic Wrath
+```
+
+- Dreamfall happens in **all 20 pulls** of report 2.
+
+### 3.3 Form changes are skipped, not delayed
+
+A form change cancelled this way is not retried. The next form change comes about 35–38 s after the cancel. When the ~00:57 form change completes normally, the next one comes about 45 s later.
+
+Cases:
+
+- Report 1: pulls 85, 87, 88, 91, 99 (twice), 100 and 102.
+- Report 2: pulls 31, 36 and 40.
+
+### 3.4 Not every interrupted spell is lost for the whole pull
+
+Cosmic Wrath (filler) is simply cast again. In report 1, pull 105, Savage Slam is cancelled at 01:27.890 but cast normally at 03:22.776. "Lost" in this page means **that one use** of the ability is lost. Only Dreamfall and Convoke (one use per pull) are lost for the rest of the pull.
+
+---
+
+## 4. Spell ID mapping
+
+| Spell ID | Name | What it is (from the events) | Report 1 | Report 2 |
+|---|---|---|---|---|
+| 1269045 | Dreamfall | boss cast; applies a buff on the boss | Begin Cast 23, Cast 20 (cast time 2 991–3 014 ms) | Begin Cast 0, Cast 20 (instant) |
+| 1327341 | Dreamfall | per-player Cast rows, plus apply/remove debuff and some damage | Cast 601 | Cast 609 |
+| 1269185 | Dreamfall | repeated damage on players; first hit about 2.0 s after the boss's cast | 38 753 damage events | 31 726 damage events |
+| 1269047 | Convoke the Spirits | boss cast; applies a buff on the boss | Begin Cast 23, Cast 21 | Begin Cast 0, Cast 18 (instant) |
+| 1269510 | Convoke the Spirits | related effect (not analysed yet) | | |
+| 1270643, 1270810 / 1270648 | Unstable Dream / Dreamless Waking | related effects (not analysed yet) | | |
+
+Notes:
+
+- **Confirmed:** 1327341 and 1269185 never appear in a pull without a completed 1269045 cast earlier in the same pull.
+- In report 1, 289 of the 601 per-player 1327341 rows come within 80 ms of the boss's cast. The rest are spread out, and 100 come more than 10 s later, so the effect keeps producing rows while it lasts.
+- In report 2, the delay depends on what the boss does next. When the boss begins another cast in the same millisecond as the instant Dreamfall (12 pulls), the first 1327341 row comes 2.0–3.2 s later. Otherwise (8 pulls) it comes within about 50 ms.
+- The single Dreamfall rows in screenshots 6 and 8 most likely show the boss's own instant cast (1269045), as in report 2. The spell ID could not be verified because those screenshots were not found in either report (see 6.2).
+
+---
+
+## 5. Cancellation timeline
+
+### 5.1 Counts (report 1)
+
+| | Count |
+|---|---|
+| Begin Casts not completed | 40 |
+| – fight ended before the boss acted again (uncertain) | 2 (fight 89 Cosmic Wrath 00:04.607; fight 91 Dread Raven Form 03:43.046) |
+| – real cancels (boss acted again) | **38** |
+
+The 38 real cancels by spell: Cosmic Wrath 24, Dread Raven Form 4, Dreamfall 3, Spider Form 3, Convoke 2, Thunder Lizard Form 1, Savage Slam 1.
+
+Report 2: 18 not completed, 2 at fight end, **16 real cancels**: Cosmic Wrath 13, Thunder Lizard Form 2, Spider Form 1.
+
+### 5.2 When collisions happen
+
+The timers seen in both reports:
+
+| Time from pull | Event |
+|---|---|
+| ~00:20 | 1st form change |
+| ~00:52–01:04 | Dreamfall (in some pulls a late variant at ~01:30–01:40 instead) and the 2nd form change at ~00:57 |
+| ~01:42 | 3rd form change |
+| ~02:05–02:35 | Convoke and the 4th form change at ~02:17–02:20 |
+| ~03:00–03:45 | more form changes; Convoke later in some pulls |
+
+Almost every mechanic cancel is in the ~00:57 or ~02:17 window, or at report 1 pull 108's 03:37.
+
+### 5.3 Gap from the cancel to the boss's next action
+
+The time measured is from the cancelled **Begin Cast** to the next boss event. The exact moment of the interrupt is not in the log.
+
+| Gap | Report 1 (n=38) | Report 2 (n=16) |
+|---|---|---|
+| 0 ms (same millisecond) | 5 | 0 |
+| 1 198–1 226 ms | 13 | 10 |
+| 1 386–1 609 ms | 0 | 2 |
+| 2 409–2 445 ms | 11 | 4 |
+| other (805, 2 032, 2 037, 2 144, 2 828, 2 983, 3 633, 3 648, 7 299 ms) | 9 | 0 |
+
+**Hypothesis:** the boss AI updates about every 1.2 s, and a new cast can start only on an update. This fits most, but not all, gaps.
+
+---
+
+## 6. Cross-report validation
+
+### 6.1 What repeats in report 2
+
+- **Repeats:** the boss cancels its cast when a timed ability comes due; the cancelled form change is skipped; the gaps of about 1.2 s and 2.4 s; the collision windows at ~00:57 and ~02:17.
+- **Differs:** Dreamfall and Convoke are instant in report 2, so a form change cannot interrupt them, and Dreamfall is never lost. The change happened between 2026-12-09 and 2026-12-11. Whether it was a server change is **unresolved**.
+
+### 6.2 Where the screenshots come from
+
+All eight screenshots were compared with every Wild King pull in both reports, matching each event's spell, type and time to within ±3 ms. **None of them match.** They come from some other report or reports.
+
+- Screenshots 1–5 and 7 show the report 1 pattern: Dreamfall or Convoke as a 3-second cast that a form change interrupts.
+- Screenshots 6 and 8 show the report 2 pattern: a cast is cancelled, then about 1.2–2.0 s later an instant Dreamfall appears together with another spell.
+
+The raw report link for the screenshots would let us check this directly.
+
+---
+
+## 7. Competing hypotheses
+
+| ID | Hypothesis | Status |
+|---|---|---|
+| H1 | Form changes take priority over other mechanics. | **Not supported as stated.** In report 1 a form change replaced Dreamfall or Convoke 5 times. In both reports Dreamfall or Convoke also cancelled a form change (report 1: 8 times; report 2: 3 times). Whichever timer comes due *second* seems to win. |
+| H2 | Timers that come due together overwrite each other; the boss has one cast slot and no queue. | **Strongly supported.** |
+| H3 | Dreamfall has a separate instant version or trigger. | **Partly confirmed.** In report 2 the same spell ID (1269045) is instant; in report 1 it has a 3-second cast. No separate instant spell ID exists for the boss's cast. |
+| H4 | Something external causes the cancel. | **Ruled out for the checks made.** 0 player interrupts (44 pulls). No stuns, silences or other crowd control on the boss in report 1; Taunt and Challenging Shout appear, but none near a cancel. Report 1: no boss movement in −50…+600 ms around the Begin Cast (35 of 38 cancels had position data). Three Cosmic Wrath cases show some movement before the next cast (report 1 pulls 96 01:34.415, 99 00:02.279 and 99 04:08.551). **Not yet checked:** target or threat changes, line of sight, and crowd control in report 2. |
+| H5 | It is only how Warcraft Logs shows the events. | **Ruled out for Dreamfall and Convoke.** The lost casts have no damage, debuffs or buffs afterwards. |
+| H6 | The boss's form or phase, or an earlier mechanic, changes which timed spell runs. | **Unresolved.** Dreamfall comes either at ~57 s or at ~91 s, so something decides between the two timings. |
+
+---
+
+## 8. Remaining uncertainties
+
+- Why Dreamfall and Convoke were 3-second casts on 2026-12-09 and instant on 2026-12-11.
+- Report 2, pull 35: no Convoke before the wipe at 2:37. Convoke times in report 2 range from 2:05 to 2:35, so it is unclear whether it was due.
+- What decides the early (~57 s) or late (~91 s) Dreamfall timing.
+- Report 1, pull 90: no Dreamfall at all, with no cancel to explain it.
+- The 9 Report 1 gaps that do not fit the ~1.2 s pattern.
+- The source report of the eight screenshots.
+
+---
+
+## 9. Potential script fixes (for whoever maintains the boss)
+
+1. Do not let a timed ability interrupt a cast in progress. Queue it and start it when the current cast ends.
+2. Or, if an ability's cast is interrupted, reschedule it (for example 1–2 s later) instead of dropping it.
+3. At minimum, never let a form-change timer interrupt Dreamfall or Convoke. These are one-use-per-pull mechanics.
+
+---
+
+## 10. Reproduction instructions
+
+1. Create a Warcraft Logs API client (client-credentials flow) and get a token from `https://www.warcraftlogs.com/oauth/token`.
+2. Query `https://www.warcraftlogs.com/api/v2/client`:
+   - `reportData.report(code).fights` to find the Wild King fights;
+   - `events(dataType: Casts, hostilityType: Enemies)` for the boss's Begin Cast and Cast rows;
+   - `Interrupts`, `Debuffs`, `DamageTaken` and `Buffs` for the checks in sections 3 and 7.
+3. A Begin Cast counts as **cancelled** if no Cast of the same spell from the boss follows before the boss's next Begin Cast. Cases where the fight ends first are counted separately.
+4. Boss positions come from `DamageTaken` events on the boss with `includeResources: true` (`resourceActor = 2`).
+
+---
+
+## 11. Original screenshots
+
+Timestamps are relative to the start of each pull. These eight screenshots started the investigation. Section 6.2 explains why they are not from reports 1 or 2.
 
 | # | Time | Event | Note |
 |---|------|-------|------|
@@ -98,55 +273,10 @@ All timestamps are relative to the start of each boss fight (pull). Source: scre
 
 ---
 
-## 2. Observed patterns (read directly from the data)
-
-**Pattern A – instant replacement (samples 1, 2, 3, 5, 7):**
-a cast is cancelled and a new 3-second cast begins **0–1 ms later**.
-
-- The new cast is **always a form change**: Dread Raven Form, Spider Form or Thunder Lizard Form.
-- The cancelled spell is **Dreamfall** (samples 1, 3) or **Convoke the Spirits** (samples 2, 5, 7).
-
-**Pattern B – cancel with a gap (samples 4, 6, 8):**
-a cast is cancelled and **nothing** appears in the Casts view for 1.2–2.4 s.
-
-- Samples 6 and 8: the next event is **Dreamfall as an instant Cast**, logged in the **same millisecond** as another spell (Chain Lightning / Cosmic Wrath).
-- Sample 4: the cancelled spell is a form (Thunder Lizard Form); Convoke the Spirits begins 2.4 s later and completes.
-- In samples 4 and 8 the cancelled cast began only 0.23–0.43 s after the previous cast finished.
-
-**Dreamfall is logged in two different ways:** as a `Begin Cast` that gets cancelled (1, 3) and as an instant `Cast` with no Begin Cast row (6, 8).
-
-**Timing clusters:** the collisions happen around **00:55–00:58** and **02:16–02:22** in several different pulls. This looks like fixed timers that meet each other at the same point of the fight every time.
-
----
-
-## 3. Hypotheses (not yet confirmed)
-
-| ID | Hypothesis | Supported by | How to test |
-|----|------------|--------------|-------------|
-| **H1** | Form changes run on their own timer and interrupt whatever the boss is casting when they fire. | Pattern A: the winner is always a form, and it starts within 1 ms of the cancel. | Go through every form change in full logs. If the boss was already casting when the form change began, was that cast always cancelled? |
-| **H2** | Two timers fire in the same server tick; whichever spell is issued second overwrites the first (the boss has one cast slot). | 0–1 ms gaps; collisions in the same windows on several pulls. | Compare the timer intervals of Dreamfall, Convoke and the forms. Do they line up at ~0:55 and ~2:17? |
-| **H3** | Dreamfall is meant to be instant, but under some conditions it is sent as a normal cast, so it can be interrupted. When it *is* instant, it can still cancel the boss's current cast. | Dreamfall appears both as Begin Cast (1, 3) and as instant Cast (6, 8); in 6 and 8 a cast is cancelled shortly before the instant Dreamfall. | Collect every Dreamfall event. Does it have a Begin Cast row or not, and what was the boss doing just before? |
-| **H4** | Some cancels are not caused by the boss script at all: player interrupts or stuns, movement, target switch or line of sight. | Pattern B has a 1.2–2.4 s gap with no visible cause in the Casts view. | Check the same timestamps in the *All events* / *Interrupts* views: kicks, stuns, threat or target changes, boss movement. |
-
-H4 needs to be ruled out first. "Canceled" only means that the cast started but never finished, so it does not by itself prove the boss script is the cause.
-
----
-
-## 4. Open questions
-
-- Which of the boss's spells are supposed to be **instant** by design, and which have a cast time? (Dreamfall? Chain Lightning? Malignancy?)
-- Are the 8 samples from **8 different pulls**, and from which dates or patch?
-- Does the cancelled mechanic still **happen** in game (damage or effect lands), or is it really lost?
-- What is the full form-change rotation and its timer?
-
----
-
-## 5. How to help
+## How to help
 
 Open an issue or a pull request with:
 
-1. A log link or screenshot of the *Casts* view **and** the *All events* view for the same ±3 s window.
-2. The pull's date, patch, difficulty and kill/wipe.
-3. Whether anyone interrupted, stunned or moved the boss at that moment.
-
-New samples are added to the table in section 1 using the same format.
+1. A Warcraft Logs report link (the report the screenshots came from is especially useful).
+2. The pull's date and difficulty, and whether it was a kill or a wipe.
+3. Anything the group did to the boss around a cancel: crowd control, taunts, line of sight.
