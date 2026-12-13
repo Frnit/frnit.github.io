@@ -13,6 +13,25 @@ Labels used on this page:
 
 ---
 
+## Update 2026-12-13 (b): 15 public reports, 179 pulls
+
+Thirteen more public reports were added from the Warcraft Logs rankings for this boss, all read through the API. The full list is under [Sources](#sources).
+
+**Confirmed across all 15 reports:**
+
+| Period (report date, UTC) | Reports | Pulls (kills) | Dreamfall / Convoke | Dreamfall or Convoke interrupted by a form change | Pulls where a mechanic was lost |
+|---|---|---|---|---|---|
+| 2026-12-09 – 2026-12-10 | 10 | 127 (10) | 3-second casts in every report | **22 times**: Dreamfall 12, Convoke 10. All 22 were lost for the rest of the pull; In 21 of them the form change started within 0–2 ms, and in one 10 ms later. | 19 of 127 (15 %) |
+| 2026-12-11 – 2026-12-13 | 5 | 52 (4) | instant in every report | **0** | 0 |
+
+- **Confirmed:** the change from cast to instant happened between 2026-12-10 and 2026-12-11. It is seen in every report on both sides of that date.
+- **Confirmed:** in the cast-time period, **7 of the 10 kills** were pulls where Dreamfall or Convoke was lost. Of all 127 pulls in that period, only 19 lost a mechanic.
+  - Kills that lost a mechanic: `fWdXQPJrxnjbTy8G` #108, `kGFMpLTQfNHrj6D9` #130, `r6KTLdhcAPHMYGaw` #73, `93gRjXxPW8LfGma4` #16, `KNaZWfHy6v4hkxbm` #4, `NMntKfXWzQbT9mgZ` #46 and `vrW3bwcFGM4q2KnH` #28.
+  - **Hypothesis:** a lost Dreamfall or Convoke makes the fight easier. Whether this caused those kills is not proven.
+- **Confirmed:** 0 player interrupts in all 179 pulls.
+- **Unresolved:** two pulls of about two minutes have no Dreamfall and no cancel (`fWdXQPJrxnjbTy8G` #90, 1:59; `NMntKfXWzQbT9mgZ` #35, 2:10).
+- **Not found:** the eight original screenshots do not match any pull in any of the 15 reports, even with a looser search (two matching events within ±3 ms). They come from a report not listed here.
+
 ## 1. Executive summary
 
 - **Strongly supported:** the boss has one cast slot, and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted.
@@ -270,6 +289,30 @@ Timestamps are relative to the start of each pull. These eight screenshots start
 <p>8<br><img src="images/sample-8.png" alt="Sample 8"></p>
 
 </details>
+
+---
+
+## Sources
+
+All reports are public. They were taken from the [Warcraft Logs rankings for this boss](https://forever.warcraftlogs.com/zone/rankings/3002?metric=progress&partition=1&boss=3349).
+
+| Report | Date (UTC) | Dreamfall / Convoke |
+|---|---|---|
+| [fWdXQPJrxnjbTy8G](https://forever.warcraftlogs.com/reports/fWdXQPJrxnjbTy8G) | 2026-12-09 | cast |
+| [CyXZ1w3aq6nYNpJf](https://forever.warcraftlogs.com/reports/CyXZ1w3aq6nYNpJf?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
+| [GxCpwQB94D8jnatZ](https://forever.warcraftlogs.com/reports/GxCpwQB94D8jnatZ?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
+| [kGFMpLTQfNHrj6D9](https://forever.warcraftlogs.com/reports/kGFMpLTQfNHrj6D9?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
+| [r6KTLdhcAPHMYGaw](https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
+| [93gRjXxPW8LfGma4](https://forever.warcraftlogs.com/reports/93gRjXxPW8LfGma4?fight=16&type=casts&view=events&hostility=1) | 2026-12-10 | cast |
+| [KNaZWfHy6v4hkxbm](https://forever.warcraftlogs.com/reports/KNaZWfHy6v4hkxbm?boss=-2&difficulty=0&type=casts&hostility=1&view=events) | 2026-12-10 | cast |
+| [LGnRt1kv6YxdwBHM](https://forever.warcraftlogs.com/reports/LGnRt1kv6YxdwBHM?boss=-2&difficulty=0&type=casts&view=events&hostility=1) | 2026-12-10 | cast |
+| [NMntKfXWzQbT9mgZ](https://forever.warcraftlogs.com/reports/NMntKfXWzQbT9mgZ?fight=46&hostility=1&view=events) | 2026-12-10 | cast |
+| [vrW3bwcFGM4q2KnH](https://forever.warcraftlogs.com/reports/vrW3bwcFGM4q2KnH?fight=28&type=casts&hostility=1&view=events) | 2026-12-10 | cast |
+| [nhpmVxyHBG2WNPk6](https://forever.warcraftlogs.com/reports/nhpmVxyHBG2WNPk6?boss=3349&difficulty=3&wipes=1) | 2026-12-11 | instant |
+| [7JZYnp3w6PAQXrCm](https://forever.warcraftlogs.com/reports/7JZYnp3w6PAQXrCm?fight=last&view=events&type=casts&hostility=1) | 2026-12-13 | instant |
+| [8dbLJNRBcv7mCTDt](https://forever.warcraftlogs.com/reports/8dbLJNRBcv7mCTDt?type=casts&boss=3349&difficulty=3&view=events&hostility=1) | 2026-12-13 | instant |
+| [CQn9pqzXWDdgF4aT](https://forever.warcraftlogs.com/reports/CQn9pqzXWDdgF4aT?fight=3&type=casts&view=events&hostility=1) | 2026-12-13 | instant |
+| [cTZKWzgfA6BYq14b](https://forever.warcraftlogs.com/reports/cTZKWzgfA6BYq14b?type=casts&boss=3349&difficulty=3&view=events) | 2026-12-13 | instant |
 
 ---
 
