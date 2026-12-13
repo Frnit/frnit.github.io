@@ -2,19 +2,45 @@
 
 **Goal:** find out why the Wild King boss (unit *Valdrus Blackthorne*) cancels spell mechanics. In the logs these show up as `Begin Cast … Canceled` rows that never complete.
 
-**Status:** open – root cause **strongly supported**, not confirmed from the boss script. Last updated 2026-12-13. Contributions welcome (see [How to help](#how-to-help)).
+**Status (2026-12-13):**
 
-> ## Current hypothesis (2026-12-13)
->
-> **The boss has one cast slot, and its timed abilities are not queued.** When an ability's timer comes due while the boss is casting, the current cast is interrupted. The interrupted ability is dropped for that cycle and is not retried. *(Strongly supported in 24 reports and 281 pulls; not confirmed from the boss script.)*
->
-> - **Before 2026-12-11 01:41–01:45 UTC**, Dreamfall and Convoke the Spirits were 3-second casts. A form change that came due at the same moment interrupted them, and the mechanic was lost for the rest of the pull. This happened **30 times out of 30**. In **10 of the 13 kills** from that period, Dreamfall or Convoke had been lost. *(Confirmed.)*
-> - **After that time**, Dreamfall and Convoke are instant, so nothing can interrupt them and they always happen. They still interrupt whatever the boss is casting, though. That happened 95 times, and the form change, Savage Slam or Cosmic Wrath that was interrupted is skipped that time. *(Confirmed.)*
-> - **Ruled out:** player interrupts (0 in 281 pulls) and Warcraft Logs display artefacts (a lost mechanic leaves no damage, debuffs or buffs).
-> - **Not yet explained:** the ~1.2 s rhythm at which the boss starts its next cast after an interrupt; what decides the early (~57 s) or late (~91 s) Dreamfall; 4 pulls with no Dreamfall or Convoke and no cancel; screenshots 1, 2, 7 and 8.
->
-> **Suggested fix:** queue a timed ability until the current cast ends, or reschedule it when its cast is interrupted.
+- **Original issue: FIXED – officially confirmed by Blizzard.** The [WoW: Forever hotfix list](https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-december-1-2026), under *December 10, 2026 → Hyjal Summit → The Wild King*, says: "Fixed an issue that sometimes prevented the Wild King from casting Dreamfall or Convoke the Spirits."
+- **Fix independently verified through combat logs.** The change happens between 2026-12-11 01:41 and 01:45 UTC (2026-12-10 17:41–17:45 US Pacific).
+- **Residual cast cancellations: under investigation.** They are not classified as a bug.
 
+Contributions welcome (see [How to help](#how-to-help)).
+
+> ## Current understanding (2026-12-13)
+>
+> **The original issue was a timer collision.** The boss has one cast slot, and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted, and the interrupted ability is not retried that cycle. *(Strongly supported in 24 reports and 281 pulls.)*
+>
+> - **Before the fix**, Dreamfall and Convoke the Spirits were 3-second casts. A form change that came due at the same moment interrupted them, and the mechanic was lost for the rest of the pull. This happened **30 times out of 30**. In **10 of the 13 kills** from that period, Dreamfall or Convoke had been lost. *(Confirmed.)*
+> - **The fix made Dreamfall and Convoke instant.** Since then they cannot be interrupted, and they were never lost: 0 times in 119 pulls. *(Confirmed.)*
+> - **The same hotfix entry appears in the logs at the same moment.** Two other changes from that entry show up in the same pull-to-pull window:
+>   - Dreamfall damage per hit dropped by 8.4 % (entry: −10 %).
+>   - The boss's melee damage per hit dropped by 29 % (entry: "All enemies' melee damage reduced by 25 %" in Hyjal Summit).
+>
+>   *(Confirmed.)*
+> - **Residual cancels (separate question).** After the fix, the instant Dreamfall and Convoke still interrupt the boss's current cast. The interrupted spell is then **skipped**, not retried *(confirmed)*:
+>   - **Form changes (20 times):** the next form change comes 38–40 s later, so the gap between successful form changes grows from about 37 s to 70–81 s.
+>   - **Savage Slam (12 times):** the next successful Savage Slam comes a median 74 s later, compared with about 11 s between normal Savage Slams.
+>
+>   This could be intended priority for Dreamfall and Convoke. Whether it changes the encounter's difficulty is **unresolved**: it is rare (32 skips in 119 pulls), and form changes per minute are the same before and after (1.10 vs 1.09).
+> - **Other causes of filler-spell cancels:**
+>   - the boss's target died (33 cancels);
+>   - the boss is about to change to Wild Form (26 cancels).
+>
+>   See [Target switches, threat and taunts](#target-switches-threat-and-taunts).
+> - **Ruled out:**
+>   - player interrupts (0 in 281 pulls);
+>   - taunts;
+>   - immunity effects;
+>   - Warcraft Logs display artefacts.
+> - **Not yet explained:**
+>   - the ~1.2 s rhythm at which the boss starts its next cast after an interrupt;
+>   - what decides the early (~57 s) or late (~91 s) Dreamfall;
+>   - 4 pulls with no Dreamfall or Convoke and no cancel;
+>   - screenshots 1, 2, 7 and 8.
 Labels used on this page:
 
 - **Confirmed** – read directly from the log data.
@@ -79,6 +105,46 @@ The mechanism is unchanged: when a timed ability comes due, the boss interrupts 
   | 6 | `qF2r6Ldva9ZxNKjW` #17 | 2026-12-11 07:03 | after the change; the Dreamfall row is the boss's own instant cast (spell 1269045) |
 
   Screenshots 1, 2, 7 and 8 do not match any pull in the 24 reports.
+## Target switches, threat and taunts
+
+This check covers all 24 reports and every boss Begin Cast: 276 cancels and 8 534 completed casts. Each cancel was put into one group by what the boss did next:
+
+- **Timer cancels:** the boss's next action is a timed mechanic within 3.7 s (169 cases).
+- **Other cancels:** everything else (107 cases).
+
+**How the checks were made:**
+
+- **Threat:** Warcraft Logs' API does not return threat values, only the actions that cause threat. Threat could only be judged indirectly, from the boss's target and from taunts.
+- **Boss target:** taken from the boss's melee hits and the targets of its targeted casts (Cosmic Wrath, Chain Lightning, Dire Laceration).
+- **Comparison:** each result is compared with completed casts in the same period (before or after the change).
+
+| Check | Completed casts | Timer cancels | Other cancels |
+|---|---|---|---|
+| Taunt-type effect on the boss within −1.5…+0.5 s | 1.6–2.4 % | 2 of 169 (1.2 %) | **0 of 107** |
+| Immunity buff (Feign Death, Ice Block, Divine Shield, Vanish …) on the boss's target during the cast | 1 of 8 246 | 0 | **0** |
+| Boss's target **died** during the cast | 1.7 % | 4–6 % | **25 % before the change, 41 % after** |
+| Boss's target was different before and after the cast (10 s windows) | 15–16 % | 12 % after, 33 % before | **68–77 %** |
+
+**Confirmed:**
+
+- Taunts and immunities do not cause cancels.
+- For timer cancels, the target does not explain anything new: those are the timer collisions described above.
+
+**Strongly supported: the 107 other cancels come from several causes**
+
+| Cause | Cancels | Notes |
+|---|---|---|
+| The boss's current target died | 33 | a targeted Cosmic Wrath or Savage Slam stops when its target dies |
+| Phase change to Wild Form | 26 | the cast is cancelled 7–8.5 s before the boss begins Wild Form (a ~15 s cast), and the target does not change |
+| First 15 s of the pull | 22 | 11 with a target change; likely the opening, while the tanks are still picking the boss up (**hypothesis**) |
+| Boss does nothing for ≥5 s afterwards | 9 | **unresolved** |
+| Other | 11 | 9 with a target change but no death or taunt; possibly a threat-based target switch (**hypothesis**, cannot be checked without threat values) |
+| No target data | 6 | |
+
+These cancels hit filler spells (Cosmic Wrath 85, Savage Slam 8) and a few form changes (8). They do not explain the lost Dreamfall and Convoke casts, which are all timer collisions.
+
+---
+
 ## 1. Executive summary
 
 - **Strongly supported:** the boss has one cast slot, and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted.
@@ -246,7 +312,7 @@ Screenshots 3, 4 and 5 are from before the change and screenshot 6 is from after
 | H1 | Form changes take priority over other mechanics. | **Not supported as stated.** In report 1 a form change replaced Dreamfall or Convoke 5 times. In both reports Dreamfall or Convoke also cancelled a form change (report 1: 8 times; report 2: 3 times). Whichever timer comes due *second* seems to win. |
 | H2 | Timers that come due together overwrite each other; the boss has one cast slot and no queue. | **Strongly supported.** |
 | H3 | Dreamfall has a separate instant version or trigger. | **Partly confirmed.** In report 2 the same spell ID (1269045) is instant; in report 1 it has a 3-second cast. No separate instant spell ID exists for the boss's cast. |
-| H4 | Something external causes the cancel. | **Ruled out for the checks made.** 0 player interrupts (44 pulls). No stuns, silences or other crowd control on the boss in report 1; Taunt and Challenging Shout appear, but none near a cancel. Report 1: no boss movement in −50…+600 ms around the Begin Cast (35 of 38 cancels had position data). Three Cosmic Wrath cases show some movement before the next cast (report 1 pulls 96 01:34.415, 99 00:02.279 and 99 04:08.551). **Not yet checked:** target or threat changes, line of sight, and crowd control in report 2. |
+| H4 | Something external causes the cancel. | **Ruled out for the checks made.** 0 player interrupts (44 pulls). No stuns, silences or other crowd control on the boss in report 1; Taunt and Challenging Shout appear, but none near a cancel. Report 1: no boss movement in −50…+600 ms around the Begin Cast (35 of 38 cancels had position data). Three Cosmic Wrath cases show some movement before the next cast (report 1 pulls 96 01:34.415, 99 00:02.279 and 99 04:08.551). **Update, 24 reports:** taunts and immunity effects ruled out. The death of the boss's target explains 33 of the filler-spell cancels (see [Target switches, threat and taunts](#target-switches-threat-and-taunts)). None of these external causes explain the lost Dreamfall or Convoke. **Not yet checked:** line of sight, and crowd control on the boss outside report 1. |
 | H5 | It is only how Warcraft Logs shows the events. | **Ruled out for Dreamfall and Convoke.** The lost casts have no damage, debuffs or buffs afterwards. |
 | H6 | The boss's form or phase, or an earlier mechanic, changes which timed spell runs. | **Unresolved.** Dreamfall comes either at ~57 s or at ~91 s, so something decides between the two timings. |
 
@@ -264,6 +330,8 @@ Screenshots 3, 4 and 5 are from before the change and screenshot 6 is from after
 ---
 
 ## 9. Potential script fixes (for whoever maintains the boss)
+
+**Update:** Blizzard's hotfix of 2026-12-10 resolved point 3 by making Dreamfall and Convoke instant. Points 1 and 2 would still apply to the residual skips of form changes and Savage Slam, if those are not intended.
 
 1. Do not let a timed ability interrupt a cast in progress. Queue it and start it when the current cast ends.
 2. Or, if an ability's cast is interrupted, reschedule it (for example 1–2 s later) instead of dropping it.
@@ -340,6 +408,11 @@ Timestamps are relative to the start of each pull. These eight screenshots start
 ---
 
 ## Sources
+
+**Primary source:** Blizzard, [WoW: Forever Hotfixes](https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-december-1-2026), entry *December 10, 2026 → Hyjal Summit → The Wild King*:
+
+- "Dreamfall damage reduced by 10%."
+- "Fixed an issue that sometimes prevented the Wild King from casting Dreamfall or Convoke the Spirits."
 
 All reports are public. They were taken from the [Warcraft Logs rankings for this boss](https://forever.warcraftlogs.com/zone/rankings/3002?metric=progress&partition=1&boss=3349).
 
