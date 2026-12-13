@@ -12,7 +12,10 @@ Contributions welcome (see [How to help](#how-to-help)).
 
 > ## Current understanding (2026-12-13)
 >
-> **The original issue was a timer collision.** The boss has one cast slot, and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted, and the interrupted ability is not retried that cycle. *(Strongly supported in 24 reports and 281 pulls.)*
+> **The original issue was a timer collision.**
+>
+> - **Confirmed by Blizzard and the logs:** the symptom was real, and it is fixed.
+> - **Strongly supported, but how the server implements it is not known:** the most likely explanation is that the boss has one cast slot and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted, and the interrupted ability is not retried that cycle.
 >
 > - **Before the fix**, Dreamfall and Convoke the Spirits were 3-second casts. A form change that came due at the same moment interrupted them, and the mechanic was lost for the rest of the pull. This happened **30 times out of 30**. In **10 of the 13 kills** from that period, Dreamfall or Convoke had been lost. *(Confirmed.)*
 > - **The fix made Dreamfall and Convoke instant.** Since then they cannot be interrupted, and they were never lost: 0 times in 119 pulls. *(Confirmed.)*
@@ -21,12 +24,16 @@ Contributions welcome (see [How to help](#how-to-help)).
 >   - The boss's melee damage per hit dropped by 29 % (entry: "All enemies' melee damage reduced by 25 %" in Hyjal Summit).
 >
 >   *(Confirmed.)*
-> - **Residual cancels (separate question).** After the fix, the instant Dreamfall and Convoke still interrupt the boss's current cast. The interrupted spell is then **skipped**, not retried *(confirmed)*:
->   - **Form changes (20 times):** the next form change comes 38–40 s later, so the gap between successful form changes grows from about 37 s to 70–81 s.
->   - **Savage Slam (12 times):** the next successful Savage Slam comes a median 74 s later, compared with about 11 s between normal Savage Slams.
->
->   This could be intended priority for Dreamfall and Convoke. Whether it changes the encounter's difficulty is **unresolved**: it is rare (32 skips in 119 pulls), and form changes per minute are the same before and after (1.10 vs 1.09).
-> - **Other causes of filler-spell cancels:**
+> - **Gameplay impact before the fix (confirmed from logs):** a lost Dreamfall made the fight much easier. See [Gameplay impact](#gameplay-impact-of-a-lost-dreamfall-or-convoke).
+>   - Dreamfall is a raid-wide damage effect. Once cast, it lasts until the end of the pull and makes up about 60 % of all damage the raid takes.
+>   - Between 1:00 and 3:00 into the pull, raid damage taken was a median **1 139 DTPS** when Dreamfall had been lost, against **4 234 DTPS** when it happened.
+>   - Among pulls of 100 s or more, **38 %** of pulls that lost Dreamfall or Convoke were kills, against **2 %** of the others.
+> - **Residual cancels after the fix (separate question, not classified as a bug):** the instant Dreamfall and Convoke still interrupt the boss's current cast, and the interrupted form change or Savage Slam is skipped. *(Confirmed.)*
+>   - **How often:** 32 times in 30 of 119 pulls (**25 %** of pulls), and in 3 of 9 kills.
+>   - **What came next:** in 27 of the 32 cases the boss's next action was Dreamfall or Convoke; in 5 it was Wild Form.
+>   - **Form changes (20):** no form buff follows (Codex's check: 0 of 20, against 657 of 657 completed form changes). The next form change comes 38–40 s later, so the gap between successful form changes grows from about 37 s to 70–81 s.
+>   - **Savage Slam (12):** in 3 cases it is cast again 11–15 s later. In 9 cases a form change or Wild Form comes first, so the long wait for the next Savage Slam (median 74 s) mostly reflects the boss's form, not a lost cast.
+>   - **Effect on difficulty: unresolved.**> - **Other causes of filler-spell cancels:**
 >   - the boss's target died (33 cancels);
 >   - the boss is about to change to Wild Form (26 cancels).
 >
@@ -105,6 +112,95 @@ The mechanism is unchanged: when a timed ability comes due, the boss interrupts 
   | 6 | `qF2r6Ldva9ZxNKjW` #17 | 2026-12-11 07:03 | after the change; the Dreamfall row is the boss's own instant cast (spell 1269045) |
 
   Screenshots 1, 2, 7 and 8 do not match any pull in the 24 reports.
+## Gameplay impact of a lost Dreamfall or Convoke
+
+This covers the pre-fix pulls (10–11 December 2026) in 24 reports. Damage figures are `amount + absorbed` from Warcraft Logs damage-taken events.
+
+### Where the ~2 000 DTPS comes from (confirmed)
+
+A player reported that losing a mechanic removed roughly 2 000 damage taken per second. The logs show where that comes from:
+
+- **Dreamfall's damage (spell 1269185)** is the largest source of damage the raid takes on this boss: about **59 %** of it before the fix and **64 %** after.
+- **Averaged over whole pulls**, Dreamfall alone is **1 965 raid DTPS** before the fix and **2 321 after**. This is raid-total damage per second over all pull time, which matches the reported ~2 000.
+- **While it is active**, a single Dreamfall deals a median of **~3 000 raid DTPS** to all 20 players (about 150 DTPS per player).
+- **Duration:** it starts about 2 s after the cast and **lasts until the end of the pull**. The hit rate stays at 9.4–10.2 hits/s through every 30 s window, so it does not grow or fade.
+- **Per use:** a median of 635 000 total damage before the fix (703 000 after), about 32 000–35 000 per player.
+- **Peak raid damage from Dreamfall alone** in the worst 1 / 3 / 5 / 10 s windows: 7 200 / 14 100 / 21 000 / 41 200.
+- **Convoke the Spirits** has no damage spell of its own. Its damage comes through the adds it creates; see the next section.
+
+### Convoke the Spirits: Wild Spirit adds and Detonate (confirmed)
+
+A player's description of the mechanic: Convoke creates adds that fixate a player and explode (Detonate) in an area of about 15 yards when they reach them. The logs confirm this chain:
+
+- **Wild Spirit adds come only from Convoke.** Their first action comes a median **10.4 s after Convoke**, in 265 pulls. No pull has Wild Spirit activity before Convoke.
+- **Detonate (spell 1269508)** damage starts at the earliest 10.4 s after Convoke. It goes on for the rest of the pull, because the adds keep coming.
+- **Detonate is the most common cause of death on this boss.** It accounts for **31 %** of all player deaths before the fix (925 of 2 995) and **34 %** after (838 of 2 433).
+- **Detonate dominates the deaths that start a wipe.** Counting the first five deaths of each wipe, Detonate caused **45 %** before the fix and **51 %** after. The next most common cause is Chain Lightning at 20–21 %.
+
+**When Convoke was lost before the fix, Detonate disappeared completely:**
+
+| Pre-fix pulls lasting ≥ 185 s | Pulls | Wild Spirit casts (median) | Detonate damage (median) | Detonate deaths | Kills |
+|---|---|---|---|---|---|
+| Convoke happened | 137 | 51 | 32 075 | 907 (in 129 pulls) | 5 |
+| Convoke lost | 13 | **0** | **0** | **0** | **8** |
+
+**Summary:**
+
+- A lost Dreamfall removed about 60 % of the raid's incoming damage.
+- A lost Convoke removed the most common cause of wipes.
+- Both were lost in some pulls, for example `fWdXQPJrxnjbTy8G` #84, `kGFMpLTQfNHrj6D9` #130 and `NMntKfXWzQbT9mgZ` #46.
+
+This analysis includes report `DHcN3gnV4pTxr6W7` (6 post-fix pulls, all wipes), so it covers 25 reports.
+### Raid damage taken (confirmed)
+
+| Pulls (lasting ≥ 180 s) | Pulls | Median raid DTPS, 1:00–3:00 into the pull |
+|---|---|---|
+| Before the fix, Dreamfall happened | 134 | 4 234 |
+| Before the fix, Dreamfall lost | 17 | **1 139 (−73 %)** |
+| After the fix | 113 | 4 041 |
+
+### Kills (confirmed counts; the cause is strongly supported, not proven)
+
+Only pulls that lasted long enough to reach the mechanic's normal time are counted. Confidence intervals are Wilson 95 %.
+
+| Comparable pulls before the fix | Pulls | Kills | Kill rate (95 % CI) |
+|---|---|---|---|
+| ≥ 100 s, Dreamfall happened | 141 | 8 | 5.7 % (3–11 %) |
+| ≥ 100 s, Dreamfall lost | 17 | 5 | **29.4 % (13–53 %)** |
+| ≥ 185 s, Convoke happened | 137 | 5 | 3.6 % (2–8 %) |
+| ≥ 185 s, Convoke lost | 13 | 8 | **61.5 % (36–82 %)** |
+| ≥ 100 s, neither lost | 134 | 3 | 2.2 % (1–6 %) |
+| ≥ 100 s, Dreamfall or Convoke lost | 26 | 10 | **38.5 % (22–57 %)** |
+
+**Comparison within each raid group:**
+
+- **11 reports** have at least one pull with a lost mechanic, and every one of them has a kill. In **10 of the 11**, the kill came in a pull where the mechanic was lost.
+- The exception is `LGnRt1kv6YxdwBHM`. It killed the boss in a pull where nothing was lost; its one pull with a lost mechanic was a wipe.
+
+**Caveats:**
+
+- Pulls from the same group are not independent.
+- Groups get better over a night, and the raid usually stops after a kill.
+- The collisions themselves happen by chance, in about 16 % of pulls. If a lost mechanic had no effect, only about 2 of the 13 kills would be expected to fall in such pulls. The real number is 10.
+
+**Survival:**
+
+- Pulls that lost Dreamfall lasted longer: median 408 s, against 271 s for pulls without a lost mechanic.
+- Of pulls where Dreamfall happened, 65 % were still going 180 s after it. Of pulls where it was lost, 94 % were.
+
+### Not done yet (proposed next steps)
+
+- Matched pull pairs within the same raid, aligned to the mechanic's normal time.
+- Healing pressure: healing per second, overhealing, players under 50 / 30 / 20 % health, cooldown use.
+- What the boss does instead when a form change is skipped, broken down by form.
+- Charts:
+  - raid damage over time;
+  - cumulative damage taken;
+  - raid health together with healing;
+  - survival after the mechanic.
+
+---
+
 ## Target switches, threat and taunts
 
 This check covers all 24 reports and every boss Begin Cast: 276 cancels and 8 534 completed casts. Each cancel was put into one group by what the boss did next:
@@ -442,6 +538,7 @@ All reports are public. They were taken from the [Warcraft Logs rankings for thi
 | [CQn9pqzXWDdgF4aT](https://forever.warcraftlogs.com/reports/CQn9pqzXWDdgF4aT?fight=3&type=casts&view=events&hostility=1) | 2026-12-13 11:41 | instant |
 | [8dbLJNRBcv7mCTDt](https://forever.warcraftlogs.com/reports/8dbLJNRBcv7mCTDt?type=casts&boss=3349&difficulty=3&view=events&hostility=1) | 2026-12-13 13:36–15:47 | instant |
 | [7JZYnp3w6PAQXrCm](https://forever.warcraftlogs.com/reports/7JZYnp3w6PAQXrCm?fight=last&view=events&type=casts&hostility=1) | 2026-12-13 16:53 | instant |
+| [DHcN3gnV4pTxr6W7](https://forever.warcraftlogs.com/reports/DHcN3gnV4pTxr6W7?type=damage-taken&boss=-2&difficulty=0&wipes=1&ability=1269508) | 2026-12-13 18:37–19:26 | instant (used only in the Convoke / Detonate analysis) |
 ---|---|---|
 | [fWdXQPJrxnjbTy8G](https://forever.warcraftlogs.com/reports/fWdXQPJrxnjbTy8G) | 2026-12-09 | cast |
 | [CyXZ1w3aq6nYNpJf](https://forever.warcraftlogs.com/reports/CyXZ1w3aq6nYNpJf?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
