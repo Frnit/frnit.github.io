@@ -13,32 +13,68 @@ Labels used on this page:
 
 ---
 
-## Update 2026-12-13 (b): 15 public reports, 179 pulls
+## Update 2026-12-13 (c): 24 public reports, 281 pulls – when the boss changed
 
-Thirteen more public reports were added from the Warcraft Logs rankings for this boss, all read through the API. The full list is under [Sources](#sources).
+All reports were read through the Warcraft Logs API. Times below are each pull's start time in UTC, taken from the logs. The full list of reports is under [Sources](#sources).
 
-**Confirmed across all 15 reports:**
+### The change happened on 2026-12-11 between 01:41 and 01:45 UTC (confirmed)
 
-| Period (report date, UTC) | Reports | Pulls (kills) | Dreamfall / Convoke | Dreamfall or Convoke interrupted by a form change | Pulls where a mechanic was lost |
-|---|---|---|---|---|---|
-| 2026-12-09 – 2026-12-10 | 10 | 127 (10) | 3-second casts in every report | **22 times**: Dreamfall 12, Convoke 10. All 22 were lost for the rest of the pull; In 21 of them the form change started within 0–2 ms, and in one 10 ms later. | 19 of 127 (15 %) |
-| 2026-12-11 – 2026-12-13 | 5 | 52 (4) | instant in every report | **0** | 0 |
+Every pull was classified by how Dreamfall and Convoke appear in it. **No pull is out of order**: there is no instant-mode pull before the change and no cast-mode pull after it. The boundary falls inside a single report, `qarmR9JQhXdHfCTt`:
 
-- **Confirmed:** the change from cast to instant happened between 2026-12-10 and 2026-12-11. It is seen in every report on both sides of that date.
-- **Confirmed:** in the cast-time period, **7 of the 10 kills** were pulls where Dreamfall or Convoke was lost. Of all 127 pulls in that period, only 19 lost a mechanic.
-  - Kills that lost a mechanic: `fWdXQPJrxnjbTy8G` #108, `kGFMpLTQfNHrj6D9` #130, `r6KTLdhcAPHMYGaw` #73, `93gRjXxPW8LfGma4` #16, `KNaZWfHy6v4hkxbm` #4, `NMntKfXWzQbT9mgZ` #46 and `vrW3bwcFGM4q2KnH` #28.
-  - **Hypothesis:** a lost Dreamfall or Convoke makes the fight easier. Whether this caused those kills is not proven.
-- **Confirmed:** 0 player interrupts in all 179 pulls.
-- **Unresolved:** two pulls of about two minutes have no Dreamfall and no cancel (`fWdXQPJrxnjbTy8G` #90, 1:59; `NMntKfXWzQbT9mgZ` #35, 2:10).
-- **Not found:** the eight original screenshots do not match any pull in any of the 15 reports, even with a looser search (two matching events within ±3 ms). They come from a report not listed here.
+| Pull | Time (UTC) | Dreamfall | Convoke the Spirits |
+|---|---|---|---|
+| 7 | 01:29–01:32 | 3 s cast (Begin Cast → Cast) | 3 s cast |
+| 8 | 01:37–01:41 | 3 s cast | 3 s cast |
+| 9 | 01:45–01:49 | **instant** | **instant** |
+| 10 | 01:53–01:57 | instant | instant |
 
+**Assessment:** the boss was changed on the server between those two pulls, while that group was raiding. The timestamps come from each logger's own clock. All 24 reports still line up without a single contradiction.
+
+### Before and after the change (confirmed)
+
+| | Before: 2026-12-10 02:40 – 2026-12-11 01:41 | After: 2026-12-11 01:45 – 2026-12-13 16:53 |
+|---|---|---|
+| Pulls (kills) | 158 (13) | 119 (9) |
+| Dreamfall / Convoke | 3-second casts | instant |
+| Boss casts cancelled | 171 | 95 |
+| Dreamfall or Convoke cancelled | **30** (Dreamfall 17, Convoke 13). The form change started within 0–2 ms in 29 cases and 10 ms later in one. **All 30 were lost for the rest of the pull.** | **0** |
+| Pulls where a mechanic was lost | 26 of 158 (16 %) | 0 |
+| Kills in a pull where a mechanic was lost | **10 of 13** | 0 of 9 |
+
+Four pulls are not counted in either period because they have no Dreamfall or Convoke. Two are under one minute long; the other two are about two minutes (`fWdXQPJrxnjbTy8G` #90 and `NMntKfXWzQbT9mgZ` #35).
+
+### Cancels still happen after the change (confirmed)
+
+After the change the boss still cancels its own casts. That happened 95 times:
+
+- Cosmic Wrath 63
+- Savage Slam 12
+- form changes 20 (Thunder Lizard 9, Spider 6, Dread Raven 5)
+
+In 43 of those 95 cancels, the boss's next action is an instant Dreamfall or Convoke.
+
+The mechanism is unchanged: when a timed ability comes due, the boss interrupts whatever it is casting. Since Dreamfall and Convoke became instant, there is nothing left to interrupt in them, so they always happen. The interrupted spell is still dropped, though, so a form change or Savage Slam is skipped that time.
+
+### Other results
+
+- **Confirmed:** 0 player interrupts in all 281 pulls.
+- **Hypothesis:** a lost Dreamfall or Convoke makes the fight easier. Ten of the 13 pre-change kills were pulls where one was lost, which suggests this, but does not prove it.
+- **Screenshots identified:** four of the eight original screenshots were found, with every event matching to the millisecond. All four are kills.
+
+  | Screenshot | Report, pull | Time (UTC) | Notes |
+  |---|---|---|---|
+  | 3 and 4 | `mXG3KnghCFPBbH2W` #8 | 2026-12-10 23:57 | before the change; Dreamfall was lost in this kill |
+  | 5 | `6JRwrLHnTGKfPZkt` #8 | 2026-12-11 00:20 | before the change; Convoke was lost in this kill |
+  | 6 | `qF2r6Ldva9ZxNKjW` #17 | 2026-12-11 07:03 | after the change; the Dreamfall row is the boss's own instant cast (spell 1269045) |
+
+  Screenshots 1, 2, 7 and 8 do not match any pull in the 24 reports.
 ## 1. Executive summary
 
 - **Strongly supported:** the boss has one cast slot, and its timed abilities are not queued. When an ability's timer comes due while the boss is casting, the current cast is interrupted.
 - **Confirmed:** the interrupted ability is not retried. For Dreamfall and Convoke the Spirits this means the mechanic does nothing at all for the rest of the pull: no damage, no debuffs and no boss buff.
 - **Confirmed:** the boss's behaviour differs between the two reports.
 
-  | | Report 1 (2026-12-09) | Report 2 (2026-12-11) |
+  | | Report 1 (pulls on 2026-12-10) | Report 2 (pulls on 2026-12-11/12) |
   |---|---|---|
   | Dreamfall and Convoke | 3-second casts | instant casts |
   | What gets interrupted | a form change that starts in the same millisecond can interrupt Dreamfall or Convoke, and the mechanic is lost | when the Dreamfall or Convoke timer comes due, the boss cancels its current cast, fires the instant on its next update (about 1.2 s or 2.4 s later) and starts another cast in the same millisecond |
@@ -54,7 +90,7 @@ Thirteen more public reports were added from the Warcraft Logs rankings for this
 | | Report 1 | Report 2 |
 |---|---|---|
 | Warcraft Logs code | `fWdXQPJrxnjbTy8G` | `nhpmVxyHBG2WNPk6` |
-| Report title / date (UTC) | "Dungeons", 2026-12-09 | "Hyjal Summit", 2026-12-11 |
+| Report title / Wild King pulls (UTC) | "Dungeons", 2026-12-10 06:15–10:49 | "Hyjal Summit", 2026-12-11 22:15 – 2026-12-12 01:24 |
 | Difficulty / size | 3 / 20 | 3 / 20 |
 | Wild King encounter pulls | 24 (fights 84–108 except 89): 23 wipes, 1 kill | 20 (fights 21–41 except 32): 20 wipes |
 | Not counted | fight 89: a 6-second segment with no encounter result | – |
@@ -126,7 +162,7 @@ Notes:
 - **Confirmed:** 1327341 and 1269185 never appear in a pull without a completed 1269045 cast earlier in the same pull.
 - In report 1, 289 of the 601 per-player 1327341 rows come within 80 ms of the boss's cast. The rest are spread out, and 100 come more than 10 s later, so the effect keeps producing rows while it lasts.
 - In report 2, the delay depends on what the boss does next. When the boss begins another cast in the same millisecond as the instant Dreamfall (12 pulls), the first 1327341 row comes 2.0–3.2 s later. Otherwise (8 pulls) it comes within about 50 ms.
-- The single Dreamfall rows in screenshots 6 and 8 most likely show the boss's own instant cast (1269045), as in report 2. The spell ID could not be verified because those screenshots were not found in either report (see 6.2).
+- **Confirmed for screenshot 6:** its Dreamfall row is the boss's own instant cast (1269045), from `qF2r6Ldva9ZxNKjW` #17. Screenshot 8 has not been found, but it shows the same pattern.
 
 ---
 
@@ -179,16 +215,16 @@ The time measured is from the cancelled **Begin Cast** to the next boss event. T
 ### 6.1 What repeats in report 2
 
 - **Repeats:** the boss cancels its cast when a timed ability comes due; the cancelled form change is skipped; the gaps of about 1.2 s and 2.4 s; the collision windows at ~00:57 and ~02:17.
-- **Differs:** Dreamfall and Convoke are instant in report 2, so a form change cannot interrupt them, and Dreamfall is never lost. The change happened between 2026-12-09 and 2026-12-11. Whether it was a server change is **unresolved**.
+- **Differs:** Dreamfall and Convoke are instant in report 2, so a form change cannot interrupt them, and Dreamfall is never lost. The change happened on 2026-12-11 between 01:41 and 01:45 UTC (see the update at the top).
 
 ### 6.2 Where the screenshots come from
 
-All eight screenshots were compared with every Wild King pull in both reports, matching each event's spell, type and time to within ±3 ms. **None of them match.** They come from some other report or reports.
+All eight screenshots were compared with every Wild King pull in all 24 reports, matching each event's spell, type and time to within ±3 ms. Four were found (see the update at the top): screenshots 3 and 4 in `mXG3KnghCFPBbH2W` #8, screenshot 5 in `6JRwrLHnTGKfPZkt` #8 and screenshot 6 in `qF2r6Ldva9ZxNKjW` #17. Screenshots 1, 2, 7 and 8 come from some other report.
 
 - Screenshots 1–5 and 7 show the report 1 pattern: Dreamfall or Convoke as a 3-second cast that a form change interrupts.
 - Screenshots 6 and 8 show the report 2 pattern: a cast is cancelled, then about 1.2–2.0 s later an instant Dreamfall appears together with another spell.
 
-The raw report link for the screenshots would let us check this directly.
+Screenshots 3, 4 and 5 are from before the change and screenshot 6 is from after it, as their patterns suggest.
 
 ---
 
@@ -207,7 +243,7 @@ The raw report link for the screenshots would let us check this directly.
 
 ## 8. Remaining uncertainties
 
-- Why Dreamfall and Convoke were 3-second casts on 2026-12-09 and instant on 2026-12-11.
+- Who changed Dreamfall and Convoke to instant on 2026-12-11 around 01:41–01:45 UTC, and whether that was intended as a fix.
 - Report 2, pull 35: no Convoke before the wipe at 2:37. Convoke times in report 2 range from 2:05 to 2:35, so it is unclear whether it was due.
 - What decides the early (~57 s) or late (~91 s) Dreamfall timing.
 - Report 1, pull 90: no Dreamfall at all, with no cancel to explain it.
@@ -238,7 +274,7 @@ The raw report link for the screenshots would let us check this directly.
 
 ## 11. Original screenshots
 
-Timestamps are relative to the start of each pull. These eight screenshots started the investigation. Section 6.2 explains why they are not from reports 1 or 2.
+Timestamps are relative to the start of each pull. These eight screenshots started the investigation. Section 6.2 shows where four of them come from.
 
 | # | Time | Event | Note |
 |---|------|-------|------|
@@ -296,8 +332,33 @@ Timestamps are relative to the start of each pull. These eight screenshots start
 
 All reports are public. They were taken from the [Warcraft Logs rankings for this boss](https://forever.warcraftlogs.com/zone/rankings/3002?metric=progress&partition=1&boss=3349).
 
-| Report | Date (UTC) | Dreamfall / Convoke |
+| Report | Wild King pulls (UTC) | Dreamfall / Convoke |
 |---|---|---|
+| [GxCpwQB94D8jnatZ](https://forever.warcraftlogs.com/reports/GxCpwQB94D8jnatZ?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-10 02:40–03:17 | cast |
+| [r6KTLdhcAPHMYGaw](https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-10 02:57–04:34 | cast |
+| [CyXZ1w3aq6nYNpJf](https://forever.warcraftlogs.com/reports/CyXZ1w3aq6nYNpJf?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-10 03:11–04:50 | cast |
+| [fWdXQPJrxnjbTy8G](https://forever.warcraftlogs.com/reports/fWdXQPJrxnjbTy8G) | 2026-12-10 06:15–10:49 | cast |
+| [KNaZWfHy6v4hkxbm](https://forever.warcraftlogs.com/reports/KNaZWfHy6v4hkxbm?boss=-2&difficulty=0&type=casts&hostility=1&view=events) | 2026-12-10 08:03–08:32 | cast |
+| [kGFMpLTQfNHrj6D9](https://forever.warcraftlogs.com/reports/kGFMpLTQfNHrj6D9?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-10 09:32–11:09 | cast |
+| [NMntKfXWzQbT9mgZ](https://forever.warcraftlogs.com/reports/NMntKfXWzQbT9mgZ?fight=46&hostility=1&view=events) | 2026-12-10 15:53–21:56 | cast |
+| [LGnRt1kv6YxdwBHM](https://forever.warcraftlogs.com/reports/LGnRt1kv6YxdwBHM?boss=-2&difficulty=0&type=casts&view=events&hostility=1) | 2026-12-10 19:01–20:38 | cast |
+| [RMqgF4Vyk1D98Lbj](https://forever.warcraftlogs.com/reports/RMqgF4Vyk1D98Lbj?type=casts&view=events&boss=3349&difficulty=3) | 2026-12-10 19:45–23:12 | cast |
+| [93gRjXxPW8LfGma4](https://forever.warcraftlogs.com/reports/93gRjXxPW8LfGma4?fight=16&type=casts&view=events&hostility=1) | 2026-12-10 20:54–21:40 | cast |
+| [vrW3bwcFGM4q2KnH](https://forever.warcraftlogs.com/reports/vrW3bwcFGM4q2KnH?fight=28&type=casts&hostility=1&view=events) | 2026-12-10 21:13–22:38 | cast |
+| [mXG3KnghCFPBbH2W](https://forever.warcraftlogs.com/reports/mXG3KnghCFPBbH2W?type=casts&view=events&boss=3349&difficulty=3) | 2026-12-10 23:01–23:57 | cast |
+| [6JRwrLHnTGKfPZkt](https://forever.warcraftlogs.com/reports/6JRwrLHnTGKfPZkt?fight=8&type=casts&view=events) | 2026-12-11 00:20 | cast |
+| [qarmR9JQhXdHfCTt](https://forever.warcraftlogs.com/reports/qarmR9JQhXdHfCTt?boss=3349&difficulty=3&wipes=1&type=casts&view=events&hostility=1) | 2026-12-11 01:29–04:30 | **cast in pulls 7–8, instant from pull 9 (01:45)** |
+| [qF2r6Ldva9ZxNKjW](https://forever.warcraftlogs.com/reports/qF2r6Ldva9ZxNKjW?type=damage-done&view=events&boss=3349&difficulty=3) | 2026-12-11 05:15–07:03 | instant |
+| [3QKV2YJDMXhaN7Hv](https://forever.warcraftlogs.com/reports/3QKV2YJDMXhaN7Hv?fight=1&type=casts&hostility=1&view=events) | 2026-12-11 10:39 | instant |
+| [ZCHrQJdjhLYR18Nq](https://forever.warcraftlogs.com/reports/ZCHrQJdjhLYR18Nq?boss=3349&difficulty=3&view=events&type=casts&hostility=1) | 2026-12-11 19:33–21:15 | instant |
+| [nhpmVxyHBG2WNPk6](https://forever.warcraftlogs.com/reports/nhpmVxyHBG2WNPk6?boss=3349&difficulty=3&wipes=1) | 2026-12-11 22:15 – 12-12 01:24 | instant |
+| [qnC6x4NjyXDmkvKH](https://forever.warcraftlogs.com/reports/qnC6x4NjyXDmkvKH?type=casts&view=events&hostility=1&boss=3349&difficulty=3) | 2026-12-12 17:34–21:51 | instant |
+| [6xZDBNhVvW2Mp7Tf](https://forever.warcraftlogs.com/reports/6xZDBNhVvW2Mp7Tf?type=casts&view=events&hostility=1&boss=3349&difficulty=3) | 2026-12-12 19:20–20:24 | instant |
+| [cTZKWzgfA6BYq14b](https://forever.warcraftlogs.com/reports/cTZKWzgfA6BYq14b?type=casts&boss=3349&difficulty=3&view=events) | 2026-12-13 00:52–04:15 | instant |
+| [CQn9pqzXWDdgF4aT](https://forever.warcraftlogs.com/reports/CQn9pqzXWDdgF4aT?fight=3&type=casts&view=events&hostility=1) | 2026-12-13 11:41 | instant |
+| [8dbLJNRBcv7mCTDt](https://forever.warcraftlogs.com/reports/8dbLJNRBcv7mCTDt?type=casts&boss=3349&difficulty=3&view=events&hostility=1) | 2026-12-13 13:36–15:47 | instant |
+| [7JZYnp3w6PAQXrCm](https://forever.warcraftlogs.com/reports/7JZYnp3w6PAQXrCm?fight=last&view=events&type=casts&hostility=1) | 2026-12-13 16:53 | instant |
+---|---|---|
 | [fWdXQPJrxnjbTy8G](https://forever.warcraftlogs.com/reports/fWdXQPJrxnjbTy8G) | 2026-12-09 | cast |
 | [CyXZ1w3aq6nYNpJf](https://forever.warcraftlogs.com/reports/CyXZ1w3aq6nYNpJf?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
 | [GxCpwQB94D8jnatZ](https://forever.warcraftlogs.com/reports/GxCpwQB94D8jnatZ?boss=3349&difficulty=3&type=casts&view=events&hostility=1) | 2026-12-09 | cast |
