@@ -4,10 +4,21 @@
 
 **Status:** open – root cause **strongly supported**, not confirmed from the boss script. Last updated 2026-12-13. Contributions welcome (see [How to help](#how-to-help)).
 
+> ## Current hypothesis (2026-12-13)
+>
+> **The boss has one cast slot, and its timed abilities are not queued.** When an ability's timer comes due while the boss is casting, the current cast is interrupted. The interrupted ability is dropped for that cycle and is not retried. *(Strongly supported in 24 reports and 281 pulls; not confirmed from the boss script.)*
+>
+> - **Before 2026-12-11 01:41–01:45 UTC**, Dreamfall and Convoke the Spirits were 3-second casts. A form change that came due at the same moment interrupted them, and the mechanic was lost for the rest of the pull. This happened **30 times out of 30**. In **10 of the 13 kills** from that period, Dreamfall or Convoke had been lost. *(Confirmed.)*
+> - **After that time**, Dreamfall and Convoke are instant, so nothing can interrupt them and they always happen. They still interrupt whatever the boss is casting, though. That happened 95 times, and the form change, Savage Slam or Cosmic Wrath that was interrupted is skipped that time. *(Confirmed.)*
+> - **Ruled out:** player interrupts (0 in 281 pulls) and Warcraft Logs display artefacts (a lost mechanic leaves no damage, debuffs or buffs).
+> - **Not yet explained:** the ~1.2 s rhythm at which the boss starts its next cast after an interrupt; what decides the early (~57 s) or late (~91 s) Dreamfall; 4 pulls with no Dreamfall or Convoke and no cancel; screenshots 1, 2, 7 and 8.
+>
+> **Suggested fix:** queue a timed ability until the current cast ends, or reschedule it when its cast is interrupted.
+
 Labels used on this page:
 
 - **Confirmed** – read directly from the log data.
-- **Strongly supported** – consistent across both reports, with no counter-examples found.
+- **Strongly supported** – consistent across all reports, with no counter-examples found.
 - **Hypothesis** – plausible, not yet tested.
 - **Unresolved** – open question.
 
