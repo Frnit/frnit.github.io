@@ -4,6 +4,42 @@
 
 **Status:** open – collecting evidence. Contributions welcome (see [How to help](#how-to-help)).
 
+## Update 2026-12-13: analysis of one full report (25 pulls)
+
+Source: Warcraft Logs report `fWdXQPJrxnjbTy8G`, fights 84–108 (24 wipes, 1 kill), read through the Warcraft Logs API. The boss unit is *Valdrus Blackthorne*. Pull 89 (6 s) is too short and is left out.
+
+### What the data shows
+
+- **40 boss casts were cancelled.** 25 of them are the filler spell Cosmic Wrath. The rest are mechanics: Dread Raven Form 5, Spider Form 3, Dreamfall 3, Convoke the Spirits 2, Thunder Lizard Form 1, Savage Slam 1.
+- **No player caused them.** There are 0 player interrupts in all 25 pulls. The boss's position was taken from the hits it received, and it stood still in all 35 cancels where position data exists.
+- **The mechanics run on fixed timers.** Form changes come at about 20 s, 57 s, 102 s, 139 s, 185 s and 221 s. Dreamfall comes either at about 55–58 s or at about 90–94 s. Convoke the Spirits comes at about 130–181 s.
+- **Cancels happen when two timers come due together.** Almost every mechanic cancel is at about 57 s (Dreamfall vs. a form change) or at about 137–140 s / 217 s (Convoke vs. a form change).
+- **The new cast starts on a ~1.2 s rhythm.** After a cancel, the next cast starts 0 ms (5 cases), about 1.2 s (14), about 2.4 s (16) or about 3.6 s (2) later. Those gaps are whole multiples of about 1.21 s.
+- **The cancelled mechanic is not recast.** It is simply missing for the rest of the pull:
+
+| Pull | Time | Cancelled | Cancelled by | Effect |
+|------|------|-----------|--------------|--------|
+| 84 | 00:58.3 | Dreamfall | Thunder Lizard Form (0 ms) | no Dreamfall in the whole pull |
+| 84 | 02:20.0 | Convoke the Spirits | Thunder Lizard Form (0 ms) | no Convoke in the whole pull |
+| 85 | 00:57.1 | Dreamfall | Thunder Lizard Form (0 ms) | no Dreamfall in the whole pull |
+| 103 | 00:56.6 | Dreamfall | Thunder Lizard Form (0 ms) | no Dreamfall in the whole pull |
+| 108 | 03:37.5 | Convoke the Spirits | Spider Form (0 ms) | no Convoke in the whole pull |
+| 87, 88, 91, 99, 100, 102 | ~00:56–00:58 | form change | Dreamfall (+1.2–2.4 s) | that form change is skipped; the next one comes on the normal timer |
+| 85, 99 | ~02:17–02:18 | form change | Convoke the Spirits (+1.2–2.4 s) | that form change is skipped |
+
+### Revised conclusion (assessment, not confirmed from source code)
+
+The boss has a single cast slot, and its timed mechanics are not queued. When a second mechanic's timer fires while the boss is casting, the current cast is interrupted:
+
+1. If the new spell can start in the same update, it replaces the old one at once (the 0 ms cases).
+2. Otherwise it starts on the boss AI's next update, about 1.2 s later (the gap cases).
+
+Either way, the interrupted mechanic's timer is not restarted, so the mechanic is lost for that pull. Dreamfall and the form change at about 57 s, and Convoke and the form change at about 137–140 s, are the collisions seen most often.
+
+Hypothesis H4 (players, movement) is therefore **ruled out** for this report. H1 and H2 below are **supported**. H3 (Dreamfall sometimes instant) is **not seen** in this report: Dreamfall is always a 3.0 s cast here, and its hits on players are logged as separate instant `Cast` rows 10–80 ms later. The "instant Dreamfall" rows in samples 6 and 8 are probably those per-target rows.
+
+**Likely fix (for whoever maintains the script):** either do not let timed abilities interrupt one another (queue the second one until the current cast ends), or reschedule the interrupted ability when its cast is cancelled.
+
 All timestamps are relative to the start of each boss fight (pull). Source: screenshots of the combat-log *Casts* view, one per sample, in [`images/`](images/).
 
 ---
