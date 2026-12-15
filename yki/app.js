@@ -1,5 +1,8 @@
 'use strict';
-const series = [[0,2], [7,1], [0,2,5,11]];
+const middle = typeof middleLevels !== 'undefined';
+const starsKey = middle ? 'yki-stars-b1-v1' : 'yki-stars-v1';
+const media = middle ? '../audio/' : 'audio/';
+const series = middle ? [[0,2], [3,1], [4,6,7,5]] : [[0,2], [7,1], [0,2,5,11]];
 const $ = s=>document.querySelector(s);
 const paths={
 book:'M6 3H18V21L12 17L6 21Z',menu:'M3 6H21M3 12H21M3 18H21',close:'M5 5L19 19M19 5L5 19',
@@ -17,7 +20,7 @@ const icon=name=>'<span data-icon="'+name+'">'+svg(name)+'</span>';
 const meta=t=>'<div class="meta">'+icon(icons[t.type])+skills[t.type]+'</div>';
 const modal=$('#modal');
 let saved=new Set(), favOnly=false, filter=-1, limit=6, toastId, last=-1, timer, queue=[],step=0;
-try{saved=new Set(JSON.parse(localStorage.getItem('yki-stars-v1')||'[]').filter(i=>!!tasks[i]))}catch{}
+try{saved=new Set(JSON.parse(localStorage.getItem(starsKey)||'[]').filter(i=>!!tasks[i]))}catch{}
 function notice(s){
  $('#toast').textContent=s;clearTimeout(toastId);toastId=setTimeout(()=>$('#toast').textContent='',2500);
 }
@@ -65,7 +68,7 @@ $('#grid').onclick=e=>{
  const id=+b.dataset.save;
  if(saved.has(id))saved.delete(id);else saved.add(id);
  let msg=saved.has(id)?'Lisätty suosikkeihin':'Poistettu suosikeista';
- try{localStorage.setItem('yki-stars-v1',JSON.stringify([...saved]))}catch{msg+=' tämän istunnon ajaksi'}
+ try{localStorage.setItem(starsKey,JSON.stringify([...saved]))}catch{msg+=' tämän istunnon ajaksi'}
  render();notice(msg);document.querySelector('[data-save="'+id+'"]')?.focus({preventScroll:true});
 };
 render();
@@ -100,7 +103,7 @@ function showTask(){
  html+='<div class="timer row">'+icon('clock')+'<b id="digits" role="timer"></b><button id="toggle">Käynnistä</button><button id="reset" aria-label="Nollaa aika">'+svg('reset')+'</button></div><div role="status" id="timeUp"></div><p lang="en" class="prompt">'+t.prompt+'</p>';
  if(t.turn)html+='<details><summary>Jatkokysymys ensivastauksen jälkeen</summary><p lang="en">'+t.turn+'</p></details>';
  if(t.type===1)html+='<p>Harjoittele käsin paperille tai kirjoita alle. Teksti häviää tehtävästä poistuttaessa.</p><textarea lang="en" spellcheck="false" autocorrect="off" rows="6" placeholder="Write your answer here…" aria-label="Vastaus englanniksi"></textarea><div id="count">0 sanaa</div>';
- if(t.audio)html+='<audio controls preload="metadata" src="audio/'+t.audio+'.mp3"></audio><p class="small">Synteettinen harjoitusääni. <a href="audio/'+t.audio+'.mp3" target="_blank" rel="noopener">Avaa äänite erikseen</a></p><details><summary>Kuunteluteksti</summary><p lang="en">'+t.script+'</p></details>';
+ if(t.audio)html+='<audio controls preload="metadata" src="'+media+t.audio+'.mp3"></audio><p class="small">Synteettinen harjoitusääni. <a href="'+media+t.audio+'.mp3" target="_blank" rel="noopener">Avaa äänite erikseen</a></p><details><summary>Kuunteluteksti</summary><p lang="en">'+t.script+'</p></details>';
  if(t.type===3)html+='<div class="passage" lang="en">'+t.script+'</div>';
  if(t.q){
  html+='<form id="quiz">'+t.q.map(([q,...rest],k)=>'<fieldset><legend lang="en">'+(k+1)+'. '+q+'</legend>'+rest.slice(0,3).map((a,j)=>'<label lang="en"><input required type="radio" name="q'+k+'" value="'+j+'">'+a+'</label>').join('')+'<div class="result"></div></fieldset>').join('')+'<button class="primary">Tarkista vastaukset</button><p id="score" role="status"></p></form>'
@@ -158,8 +161,8 @@ const levels=[
 'The queue has, admirably, been abolished. It is now called a waiting list.']
 ];
 function compare(i){
- selectTab($('#levelTabs'),i);const a=levels[i];
- $('#compare').innerHTML='<p class="context">'+a[0]+'</p>'+[0,1].map(n=>'<article><h3>YKI '+(5+n)+' · C'+(n+1)+'</h3><p>'+a[n*2+1]+'</p><blockquote lang="en">'+a[n*2+2]+'</blockquote></article>').join('');
+ selectTab($('#levelTabs'),i);const a=(middle?middleLevels:levels)[i];
+ $('#compare').innerHTML='<p class="context">'+a[0]+'</p>'+[0,1].map(n=>'<article><h3>YKI '+((middle?3:5)+n)+' · '+(middle?'B':'C')+(n+1)+'</h3><p>'+a[n*2+1]+'</p><blockquote lang="en">'+a[n*2+2]+'</blockquote></article>').join('');
 }
 choices($('#levelTabs'),false,compare);compare(0);
 const risks=[
@@ -171,4 +174,4 @@ const risks=[
 ['Viimeinen kirjoitustehtävä jää kesken','Harjoittele kaikkia kolmea tekstiä käsin. Merkitse alussa jokaiselle lukija, tavoite ja viimeinen aloitusaika. Jätä loppuun aikaa tarkistamiseen.','“Who is reading this? What should they do next?”','Kokeile 55 minuutin harjoitusta. Jaa teksteille 10, 15 ja 25 minuuttia. Tarkista lopuksi viisi minuuttia.'],
 ['Koepäivän järjestelyt unohtuvat','Tarkista järjestäjän kutsu, saapumisaika ja hyväksytty henkilöllisyystodistus. Ajokortti ei kelpaa. Varaa ylimmän tason testiin noin kuusi tuntia. Englannin koe tehdään kynällä ja paperilla.','', 'Harjoittele myös ilman puhelinta, rannekelloa ja oikolukua. Tarkista ajantasaiset säännöt OPH:n ohjeista.']
 ];
-$('#risks').innerHTML=risks.map(([title,text,sample,tip])=>'<details><summary>'+title+'</summary><p>'+text+'</p>'+(sample?'<p class="example" lang="en">'+sample+'</p>':'')+'<p><b>Kokeile tätä. </b>'+tip+'</p></details>').join('');
+$('#risks').innerHTML=(middle?middleRisks:risks).map(([title,text,sample,tip])=>'<details><summary>'+title+'</summary><p>'+text+'</p>'+(sample?'<p class="example" lang="en">'+sample+'</p>':'')+'<p><b>Kokeile tätä. </b>'+tip+'</p></details>').join('');
