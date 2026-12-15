@@ -164,7 +164,8 @@ $('#start').onclick=()=>{
  modal.querySelectorAll('.preset').forEach(b=>b.onclick=()=>launch(series[+b.dataset.set]));
 };
 $('#random').onclick=()=>{
- let ids=matches();if(!ids.length)ids=tasks.map((_,i)=>i);
+ let ids=matches();
+ if(!ids.length)return notice(favOnly&&!saved.size?'Suosikeissa ei ole tehtäviä. Merkitse ensin tehtävä kirjanmerkillä.':'Näillä rajauksilla ei löytynyt arvottavaa tehtävää.');
  if(ids.length>1)ids=ids.filter(i=>i!==last);
  launch([ids[Math.floor(Math.random()*ids.length)]]);
 };
