@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YKI-treeni | Englannin ylimmän tason harjoitukset</title>
+<meta name="description" content="Treenaa englannin YKI-testiin. Maksuttomat puhe-, kirjoitus-, kuuntelu- ja lukutehtävät, mallivastaukset ja vinkit tasoille 5 ja 6.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="tasks.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="#alku"><img src="mark.svg" alt="" width="39" height="39">YKI-treeni</a>
+<nav id="links" aria-label="Päänavigaatio"><a href="#harjoitukset">Harjoitukset</a><a href="#tasot">Taitotasot</a><a href="#taktiikka">Koetaktiikka</a><a href="#lahteet">Lähteet</a></nav>
+<button id="saved"><span data-icon="book"></span>Suosikit <b>0</b></button>
+<button id="menu" aria-label="Valikko" aria-expanded="false" aria-controls="links" data-icon="menu"></button>
+</div></header>
+<main id="alku">
+<section class="hero"><div class="wrap home">
+<div class="copy">
+<div class="kicker"><svg viewBox="0 0 60 36" width="27" aria-hidden="true"><rect width="60" height="36" rx="2" fill="#204376"/><path d="M0 0L60 36M0 36L60 0" stroke="white" stroke-width="8"/><path d="M0 0L60 36M0 36L60 0" stroke="#cf4136" stroke-width="3"/><path d="M0 18H60M30 0V36" stroke="white" stroke-width="13"/><path d="M0 18H60M30 0V36" stroke="#cf4136" stroke-width="8"/></svg> Ylin taso <i></i> YKI 5–6 <i></i> C1–C2</div>
+<h1>Englannin YKI<br><em>haltuun.</em></h1>
+<p>Harjoittele kaikkia neljää osakoetta omaan tahtiin. Saat tehtäviin mallivastaukset tai perustellut ratkaisut.</p>
+<div class="actions"><button class="primary" id="start">Aloita treeni <span data-icon="arrow"></span></button><button id="random"><span data-icon="dice"></span>Arvo tehtävä</button></div>
+</div><img class="city" src="london.svg" alt="" width="760" height="422">
+</div></section>
+<section class="wrap block" id="harjoitukset">
+<div class="row heading"><h2>Harjoituspankki</h2><span id="amount" aria-live="polite"></span></div>
+<div class="tools"><div id="filters" role="group" aria-label="Valitse osakoe"></div>
+<label class="sort"><span data-icon="clock"></span><select id="duration" aria-label="Harjoituksen kesto"><option value="all">Kaikki kestot</option><option value="5">Enintään 5 min</option><option value="10">6–10 min</option><option value="11">Yli 10 min</option></select><span data-icon="down"></span></label>
+</div>
+<div id="grid"></div><button id="more" class="outline">Näytä lisää</button>
+</section>
+<div class="tint"><section class="wrap block" id="tasot">
+<div class="kicker">Taitotasot</div><h2>Miltä taso 5 tai 6 kuulostaa?</h2>
+<p class="intro">Ylimmän tason kokeessa jokainen osakoe saa oman arvion, joka on alle 5, 5 (C1) tai 6 (C2). Keskitasolla korkein arvio on 4 (B2). Alla samaa taitoa verrataan kahdella tasolla.</p>
+<div id="levelTabs" role="group" aria-label="Vertaa osakokeen tasoja"></div>
+<div id="compare" aria-live="polite"></div>
+<p class="note">Esimerkit havainnollistavat yhtä eroa kerrallaan. Yksittäinen ilmaus tai harjoituspistemäärä ei ratkaise taitotasoa. <a href="#lahteet">Viralliset kuvaukset ja arviointikriteerit</a></p>
+</section></div>
+<section class="wrap block" id="taktiikka">
+<div class="kicker">Koetaktiikka</div><h2>Kun tehtävässä tulee mutka matkaan</h2>
+<p class="intro">Avaa tilanne ja kokeile korjausta seuraavassa harjoituksessa.</p>
+<div id="risks"></div>
+</section>
+<div class="tint"><section class="wrap block" id="lahteet">
+<h2>Lähteet ja lisäharjoittelu</h2>
+<p class="intro">YKI-treeni on itsenäinen harjoitussivusto. Tehtävät ovat kuvitteellisia, ja ajat on valittu harjoittelua varten. Tarkista koepäivän ajantasaiset ohjeet järjestäjältä.</p>
+<div class="sources">
+<a href="https://www.oph.fi/fi/koulutus-ja-tutkinnot/sopivan-yki-testin-valinta-ja-testipaivat">OPH · Tasot ja testipäivät</a>
+<a href="https://www.oph.fi/sites/default/files/documents/169733_taitotasokuvaukset_cefr.pdf">OPH · Taitotasokuvaukset (PDF)</a>
+<a href="https://www.oph.fi/sites/default/files/documents/Puhumisen_arviointikriteerit.pdf">OPH · Puhumisen kriteerit (PDF)</a>
+<a href="https://www.oph.fi/sites/default/files/documents/Kirjoittamisen_arviointikriteerit.pdf">OPH · Kirjoittamisen kriteerit (PDF)</a>
+<a href="https://www.oph.fi/fi/koulutus-ja-tutkinnot/ennen-yki-testia">OPH · Ennen testiä ja koepäivänä</a>
+<a href="https://www.oph.fi/fi/koulutus-ja-tutkinnot/yki-testin-jalkeen">OPH · Tulokset ja arviointi</a>
+<a href="https://ykitesti.solki.jyu.fi/fi/tutustu-testiin/in-english">Jyväskylän yliopisto · Englannin esimerkkitehtävät</a>
+<a href="https://www.jyu.fi/fi/hytk/solki/tutkimus/yleiset-kielitutkinnot-yki">Jyväskylän yliopisto · Osakokeiden rakenne</a>
+</div></section></div>
+</main>
+<footer><div class="wrap"><b>YKI-treeni</b><p>Vastaukset säilyvät vain avoimessa tehtävässä. Suosikit tallentuvat selaimeesi. Sivusto ei tallenna puhetta eikä käytä analytiikkatyökaluja.</p></div></footer>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status"></div>
+</body></html>
