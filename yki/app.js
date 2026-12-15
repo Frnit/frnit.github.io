@@ -3,6 +3,8 @@ const middle = typeof middleLevels !== 'undefined';
 const starsKey = middle ? 'yki-stars-b1-v1' : 'yki-stars-v1';
 const media = middle ? '../audio/' : 'audio/';
 const series = middle ? [[0,2], [3,1], [4,6,7,5]] : [[0,2], [7,1], [0,2,5,11]];
+const topics=['Ihmissuhteet ja tunteet','Kulttuuri ja taide','Arjen sosiaaliset tilanteet','Perhe ja elämänvaiheet','Hyvinvointi ja elämäntavat','Kuluttaminen ja asuminen','Yhteiskunta ja arvot','Abstrakti ja luova ilmaisu','Asiointi ja palvelut'];
+const focuses=['Idiomatic English','Register switching','Hedging and qualification','Diplomatic disagreement','Emotional nuance','Implicit meaning','Understatement','Irony and sarcasm','Colloquial expressions','Paraphrasing','Circumlocution','Narrative coherence','Spontaneous interaction','Persuasive writing','Self-correction','Expressing uncertainty'];
 const $ = s=>document.querySelector(s);
 const paths={
 book:'M6 3H18V21L12 17L6 21Z',menu:'M3 6H21M3 12H21M3 18H21',close:'M5 5L19 19M19 5L5 19',
@@ -12,7 +14,8 @@ clock:'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 6V12L16 14',
 mic:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
 pen:'M4 15L16 3Q17 2 18 3L21 6Q22 7 21 8L9 20L3 21ZM14 5L19 10M4 15L9 20M14 21H22',
 audio:'M3 16v-5a9 9 0 0 1 18 0v5M3 13q0-1 1-1h3v9H5q-2 0-2-2ZM21 13q0-1-1-1h-3v9h2q2 0 2-2Z',
-read:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',reset:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10'
+read:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',reset:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10',
+tag:'M3 12V3H12L21 12L12 21ZM7.5 7.5h.4',chat:'M4 5H20V16H10L5 20V16H4Z'
 };
 const svg=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=svg(n.dataset.icon));
@@ -37,12 +40,20 @@ function choices(node,all,cb){
 }
 function selectTab(node,i){node.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.idx===i))}
 function matches(){
- const dur=$('#duration').value;
+ const dur=$('#duration').value,top=$('#topic')?$('#topic').value:'all',foc=$('#focus')?$('#focus').value:'all';
  return tasks.map((_,i)=>i).filter(i=>{
   const t=tasks[i];
-  return (!favOnly||saved.has(i))&&(filter<0||filter===t.type)&&(dur==='all'||(dur==='5'?t.min<=5:dur==='10'?t.min>5&&t.min<=10:t.min>10));
+  return (!favOnly||saved.has(i))&&(filter<0||filter===t.type)&&(dur==='all'||(dur==='5'?t.min<=5:dur==='10'?t.min>5&&t.min<=10:t.min>10))
+   &&(top==='all'||t.topic===+top)&&(foc==='all'||(t.focus||[]).includes(+foc));
  });
 }
+function fillSelect(id,labels,key,first){
+ const node=$(id);if(!node)return;
+ const used=new Set(tasks.flatMap(t=>[].concat(t[key]??[])));
+ node.innerHTML='<option value="all">'+first+'</option>'+labels.map((s,i)=>used.has(i)?'<option value="'+i+'">'+s+'</option>':'').join('');
+}
+fillSelect('#topic',topics,'topic','Kaikki aihepiirit');
+fillSelect('#focus',focuses,'focus','Kaikki kielitaidot');
 function render(){
  selectTab($('#filters'),filter);
  const ids=matches(),n=ids.length;
@@ -52,13 +63,13 @@ function render(){
  $('#amount').textContent=n+(n===1?' tehtävä':' tehtävää');
  $('#grid').innerHTML=ids.slice(0,limit).map(i=>{
  const t=tasks[i];
- return '<article class="card s'+t.type+'">'+meta(t)+'<button class="save" aria-pressed="'+saved.has(i)+'" data-save="'+i+'" aria-label="Suosikki – '+t.title+'">'+svg('book')+'</button><h3><button class="open" data-open="'+i+'">'+t.title+'</button></h3><p>'+t.desc+'</p><div class="row foot">'+icon('clock')+t.min+' min'+icon('arrow')+'</div></article>'
+ return '<article class="card s'+t.type+'">'+meta(t)+'<button class="save" aria-pressed="'+saved.has(i)+'" data-save="'+i+'" aria-label="Suosikki – '+t.title+'">'+svg('book')+'</button><h3><button class="open" data-open="'+i+'">'+t.title+'</button></h3><p>'+t.desc+'</p>'+(t.topic!=null?'<p class="topic">'+topics[t.topic]+'</p>':'')+'<div class="row foot">'+icon('clock')+t.min+' min'+icon('arrow')+'</div></article>'
  }).join('')||'<div class="empty"><p>'+(favOnly&&!saved.size?'Merkitse suosikkisi tehtävän kirjanmerkistä.':'Näillä rajauksilla ei löytynyt tehtäviä.')+'</p><button class="outline" id="clear">Näytä kaikki tehtävät</button></div>';
  $('#more').hidden=n<=limit;$('#more').innerHTML='Näytä lisää ('+Math.max(n-limit,0)+') '+icon('down');
 }
 choices($('#filters'),true,i=>{filter=i;limit=6;render()});
-$('#duration').onchange=()=>{limit=6;render()};
-function resetGrid(only){favOnly=only;filter=-1;limit=6;$('#duration').value='all';render()}
+['#duration','#topic','#focus'].forEach(s=>{if($(s))$(s).onchange=()=>{limit=6;render()}});
+function resetGrid(only){favOnly=only;filter=-1;limit=6;['#duration','#topic','#focus'].forEach(s=>{if($(s))$(s).value='all'});render()}
 $('#saved').onclick=()=>{showMenu(false);resetGrid(!favOnly);$('#harjoitukset').scrollIntoView()};
 $('#more').onclick=()=>{let idx=limit;limit=tasks.length;render();$('#grid').children[idx].querySelector('.open').focus({preventScroll:true})};
 $('#grid').onclick=e=>{
@@ -98,20 +109,38 @@ function clock(min){
 function launch(ids){queue=ids;step=0;showTask()}
 function showTask(){
  const i=last=queue[step],t=tasks[i];
+ const turns=t.turns||(t.turn?[t.turn]:[]),lvl=middle?['B1 · YKI 3','B2 · YKI 4']:['C1 · YKI 5','C2 · YKI 6'];
+ const box=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>';
  let html=meta(t)+'<h2 id="modalTitle">'+t.title+'</h2>';
+ if(t.id||t.topic!=null)html+='<p class="tags">'+(t.id?'<b>'+t.id+'</b>':'')+(t.topic!=null?icon('tag')+topics[t.topic]:'')+(t.focus&&t.focus.length?icon('chat')+'<span lang="en">'+t.focus.map(f=>focuses[f]).join(', ')+'</span>':'')+'</p>';
  if(queue.length>1)html+='<b>Tehtävä '+(step+1)+' / '+queue.length+'</b>';
+ if(t.id)html+='<p class="lead">'+t.desc+'</p>';
  html+='<div class="timer row">'+icon('clock')+'<b id="digits" role="timer"></b><button id="toggle">Käynnistä</button><button id="reset" aria-label="Nollaa aika">'+svg('reset')+'</button></div><div role="status" id="timeUp"></div><p lang="en" class="prompt">'+t.prompt+'</p>';
- if(t.turn)html+='<details><summary>Jatkokysymys ensivastauksen jälkeen</summary><p lang="en">'+t.turn+'</p></details>';
+ if(turns.length)html+='<ol id="turns" class="turns" lang="en"></ol><button class="outline" id="reveal">Vastasin – näytä jatkokysymys</button><p class="small" id="turnNote">Jatkokysymykset pysyvät piilossa ensimmäisen suorituksen ajan. Vastaa ensin ääneen ilman taukoa.</p>';
  if(t.type===1)html+='<p>Harjoittele käsin paperille tai kirjoita alle. Teksti häviää tehtävästä poistuttaessa.</p><textarea lang="en" spellcheck="false" autocorrect="off" rows="6" placeholder="Write your answer here…" aria-label="Vastaus englanniksi"></textarea><div id="count">0 sanaa</div>';
- if(t.audio)html+='<audio controls preload="metadata" src="'+media+t.audio+'.mp3"></audio><p class="small">Synteettinen harjoitusääni. <a href="'+media+t.audio+'.mp3" target="_blank" rel="noopener">Avaa äänite erikseen</a></p><details><summary>Kuunteluteksti</summary><p lang="en">'+t.script+'</p></details>';
+ if(t.audio)html+='<audio controls preload="metadata" src="'+media+t.audio+'.mp3"></audio><p class="small">Synteettinen harjoitusääni (tekstistä puheeksi).'+(t.voices?' '+t.voices:'')+' <a href="'+media+t.audio+'.mp3" target="_blank" rel="noopener">Avaa äänite erikseen</a></p>';
  if(t.type===3)html+='<div class="passage" lang="en">'+t.script+'</div>';
  if(t.q){
- html+='<form id="quiz">'+t.q.map(([q,...rest],k)=>'<fieldset><legend lang="en">'+(k+1)+'. '+q+'</legend>'+rest.slice(0,3).map((a,j)=>'<label lang="en"><input required type="radio" name="q'+k+'" value="'+j+'">'+a+'</label>').join('')+'<div class="result"></div></fieldset>').join('')+'<button class="primary">Tarkista vastaukset</button><p id="score" role="status"></p></form>'
+ const mix=()=>[0,1,2].map(j=>[Math.random(),j]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+ html+='<form id="quiz">'+t.q.map(([q,...rest],k)=>'<fieldset><legend lang="en">'+(k+1)+'. '+q+'</legend>'+mix().map(j=>'<label lang="en"><input required type="radio" name="q'+k+'" value="'+j+'">'+rest[j]+'</label>').join('')+'<div class="result"></div></fieldset>').join('')+'<button class="primary">Tarkista vastaukset</button><p id="score" role="status"></p></form>';
+ html+='<div id="after" hidden>'+(t.audio?box('Kuunteluteksti','<p lang="en" class="passage">'+t.script+'</p>'):'')+(t.trap?box('Tyypillinen kompastuskivi','<p>'+t.trap+'</p>'):'')+(t.next?box('Vaativampi jatkoharjoitus','<p>'+t.next+'</p>'):'')+'</div>';
  }else{
- html+='<details><summary>Arvioi oma vastauksesi</summary>'+t.check.map(s=>'<label class="check"><input type="checkbox">'+s+'</label>').join('')+'<p class="small">Valitse yksi kohta ja kokeile sitä uudestaan eri esimerkillä.</p></details><details><summary>'+(t.turn?'Esimerkki ensivastauksesta':'Mallivastaus')+'</summary><p class="passage" lang="en">'+t.sample+'</p></details>'
+ html+=box('Arvioi oma vastauksesi',t.check.map(s=>'<label class="check"><input type="checkbox">'+s+'</label>').join('')+'<p class="small">Valitse yksi kohta ja kokeile sitä uudestaan eri esimerkillä.</p>');
+ html+=box(turns.length?'Esimerkki ensivastauksesta':'Mallivastaus','<p class="passage" lang="en">'+t.sample+'</p>'+(t.why?'<p><b>Miksi malli toimii.</b> '+t.why+'</p>':''));
+ if(t.contrast)html+=box(lvl[0].slice(0,2)+' vai '+lvl[1].slice(0,2)+'?','<div class="levels"><article><h3>'+lvl[0]+'</h3><blockquote lang="en">'+t.contrast[0]+'</blockquote></article><article><h3>'+lvl[1]+'</h3><blockquote lang="en">'+t.contrast[1]+'</blockquote></article></div><p>'+t.contrast[2]+'</p>');
+ if(t.trap)html+=box('Tyypillinen kompastuskivi','<p>'+t.trap+'</p>');
+ if(t.next)html+=box('Vaativampi jatkoharjoitus','<p>'+t.next+'</p>');
  }
  html+='<div class="end"><button class="primary" id="next">'+(queue.length===1?'Takaisin tehtäviin':step+1<queue.length?'Seuraava tehtävä':'Päätä treeni')+icon('arrow')+'</button></div>';
  view(html,'s'+t.type);clock(t.min);
+ if(turns.length){
+ let shown=0;const btn=$('#reveal');
+ btn.onclick=()=>{
+ $('#turns').insertAdjacentHTML('beforeend','<li>'+turns[shown++]+'</li>');$('#turnNote').hidden=true;
+ if(shown<turns.length)btn.textContent='Näytä seuraava jatkokysymys ('+(shown+1)+' / '+turns.length+')';else btn.hidden=true;
+ $('#turns').lastElementChild.scrollIntoView({block:'nearest'});
+ };
+ }
  if(t.type===1)$('textarea').oninput=e=>{let n=e.target.value.match(/\S+/g)?.length||0;$('#count').textContent=n+(n===1?' sana':' sanaa')};
  if(t.q){
  const quiz=$('#quiz');
@@ -124,6 +153,7 @@ function showTask(){
  out.innerHTML='<b>'+(correct?'Oikein.':'Oikea vastaus on “<span lang="en">'+q[q[4]+1]+'</span>”.')+'</b> '+q[5];
  });
  $('#score').textContent=hits+' / '+t.q.length+' oikein. Katso perustelut kysymysten alta.';
+ $('#after').hidden=false;
  quiz.querySelector('.result').scrollIntoView({block:'center'});
  };
  }

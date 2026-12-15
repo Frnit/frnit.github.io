@@ -7,8 +7,8 @@
 <meta name="description" content="Treenaa englannin YKI-testiin. Maksuttomat puhe-, kirjoitus-, kuuntelu- ja lukutehtävät, mallivastaukset ja vinkit tasoille 5 ja 6.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="tasks.js"></script><script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="tasks.js?v=3"></script><script defer src="tasks2.js?v=3"></script><script defer src="app.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -29,7 +29,7 @@
 <section class="wrap block" id="harjoitukset">
 <div class="row heading"><h2>Harjoituspankki</h2><span id="amount" aria-live="polite"></span></div>
 <div class="tools"><div id="filters" role="group" aria-label="Valitse osakoe"></div>
-<label class="sort"><span data-icon="clock"></span><select id="duration" aria-label="Harjoituksen kesto"><option value="all">Kaikki kestot</option><option value="5">Enintään 5 min</option><option value="10">6–10 min</option><option value="11">Yli 10 min</option></select><span data-icon="down"></span></label>
+<div class="selects"><label class="sort"><span data-icon="clock"></span><select id="duration" aria-label="Harjoituksen kesto"><option value="all">Kaikki kestot</option><option value="5">Enintään 5 min</option><option value="10">6–10 min</option><option value="11">Yli 10 min</option></select><span data-icon="down"></span></label><label class="sort"><span data-icon="tag"></span><select id="topic" aria-label="Aihepiiri"><option value="all">Kaikki aihepiirit</option></select><span data-icon="down"></span></label><label class="sort"><span data-icon="chat"></span><select id="focus" aria-label="Harjoiteltava kielitaito"><option value="all">Kaikki kielitaidot</option></select><span data-icon="down"></span></label></div>
 </div>
 <div id="grid"></div><button id="more" class="outline">Näytä lisää</button>
 </section>
