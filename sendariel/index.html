@@ -9,7 +9,7 @@
 <p class="tag">Hyjal Summit &nbsp; / &nbsp; Council of Thorns</p>
 <h1>Stacking the Council and silencing Sendariel</h1>
 <p class="lead">Speed groups often stack three bosses for cleave. All four still dealt damage in every accessible speed kill. Sendariel went silent in 10 of the 50 execution kills, each after a gap of 30 to 31 seconds.</p>
-<p class="note">22 Dec 2026 &middot; <a href="#stack">Stacking</a> &nbsp; / &nbsp; <a href="#guidance">Guidance damage</a> &nbsp; / &nbsp; <a href="#window">Reset timing</a> &nbsp; / &nbsp; <a href="#openers">Openers and traps</a></p>
+<p class="note">22 Dec 2026 &middot; <a href="#stack">Stacking</a> &nbsp; / &nbsp; <a href="#guidance">Guidance damage</a> &nbsp; / &nbsp; <a href="#window">Reset timing</a> &nbsp; / &nbsp; <a href="#repull">#65 vs #67</a> &nbsp; / &nbsp; <a href="#openers">Openers and traps</a></p>
 <h2 id="stack">Who stacks the Council?</h2>
 <div class="scroll"><table><thead><tr><th>Ranking</th><th>Baelin + Mave</th><th>Any fixed trio</th><th>All four</th><th>Silent</th></tr></thead><tbody>
 <tr><td>Speed top 10</td><td>10/10</td><td>8/10</td><td>4/10</td><td>0/10</td></tr>
@@ -41,6 +41,34 @@
 <aside><strong>Dec 21, outside the rankings &middot; 187 ms apart in reset timing</strong><p>Two eight-second setups in the same report led to very different pulls seven minutes apart.</p>
 <ul><li><a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=65&amp;type=casts&amp;hostility=1">#65 &middot; 31.037 s gap</a> &mdash; active wipe. Sendariel dealt 109,212 damage and cast Hurricane twice.</li>
 <li><a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=67&amp;type=casts&amp;hostility=1">#67 &middot; 30.850 s gap</a> &mdash; silent kill at 16:16 UTC. Sendariel took a melee hit at +0.348 s and 63,890 damage overall. He dealt zero in 4:54.883.</li></ul></aside>
+<section id="repull"><h3>Who made first contact on Dec 21?</h3>
+<p><strong>The wipe opened on Sendariel. The kill opened on Mave.</strong> In the kill a warrior was already within striking distance of Mave when the log began. The first trap effect appeared on Sendariel 216 ms after the warrior&rsquo;s hit.</p>
+<p>Both short setups started with Sniper Shot on Sendariel. In <a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=64&amp;type=damage-done&amp;view=events">#64</a> hunter 14 fired and hunter 26 followed with Auto Shot. In <a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=66&amp;type=damage-done&amp;view=events">#66</a> hunter 26 fired alone. Hunter 14 supplied the trap in #67.</p>
+<div class="duo">
+<article><small>31.037 s &middot; ACTIVE WIPE</small><h3><a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=65&amp;type=damage-done&amp;view=events">#65 &middot; Rogue on Sendariel</a></h3>
+<dl><dt>+18 ms</dt><dd>Rogue 33 hits Sendariel for 138, then uses Hemorrhage at +280 ms.</dd>
+<dt>+1,264 ms</dt><dd>Warrior 16 lands Taunt on Sendariel.</dd>
+<dt>+1,897 ms</dt><dd>Warrior 24 taunts Mave.</dd>
+<dt>+1,980 ms</dt><dd>Sendariel hits warrior 16 for 1,748.</dd>
+<dt>+2,608 ms</dt><dd>Warrior 24 lands the first melee hit on Mave.</dd></dl>
+<p>No hunter trap effect appeared in the first ten seconds.</p></article>
+<article><small>30.850 s &middot; SILENT KILL</small><h3><a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=67&amp;type=damage-done&amp;view=events">#67 &middot; Warrior on Mave</a></h3>
+<dl><dt>+1 ms</dt><dd>Mave starts a swing and warrior 24 hits her for 352. She hits back for 590 at +2 ms.</dd>
+<dt>+164 ms</dt><dd>Sendariel gains Lunar Guidance at his spawn.</dd>
+<dt>+217 ms</dt><dd>Hunter 14&rsquo;s Immolation Trap applies to Sendariel.</dd>
+<dt>+348 ms</dt><dd>Warrior 12 hits Sendariel for 128.</dd>
+<dt>+1,057 ms</dt><dd>Warrior 12 lands Taunt on Sendariel. He never swings back.</dd></dl>
+<p>The <a href="https://forever.warcraftlogs.com/reports/MBfvpgmDLFxqc7NH?fight=67&amp;type=damage-done&amp;ability=14301&amp;view=events">first trap tick</a> deals 206 at +3,225 ms.</p></article>
+</div>
+<h3>Where were the same players?</h3>
+<p>Both bosses first appeared at virtually identical coordinates across pulls. Each cell gives the player&rsquo;s distance from the named spawn in WCL coordinate units and the time of their first position sample.</p>
+<div class="scroll"><table><thead><tr><th>Player and reference</th><th>#65 &middot; distance / time</th><th>#67 &middot; distance / time</th></tr></thead><tbody>
+<tr><td>Warrior 24 to Mave</td><td>8.4 / +1,897 ms</td><td>4.6 / +2 ms</td></tr>
+<tr><td>Warrior 12 to Sendariel</td><td>6.0 / +593 ms</td><td>5.8 / +348 ms</td></tr>
+<tr><td>Rogue 33 to Sendariel</td><td>8.4 / +18 ms</td><td>11.7 / +605 ms</td></tr>
+</tbody></table></div>
+<p class="note">Numbers identify actors in this report. Warrior 24&rsquo;s first sample in #65 comes almost two seconds late, so we cannot place that warrior at pull time. In #67 the rogue lost Stealth at +598 ms. Warrior 12 was close to Sendariel in both openings.</p>
+<p><strong>What triggered combat?</strong> The first hostile events in #67 are consistent with immediate melee contact at Mave&rsquo;s spawn. The trap may already have been armed. WCL recorded no events in either reset gap, so its placement time and the server&rsquo;s first aggro check are unknown. The timing, opening target and trap all changed together. The 187 ms difference alone cannot explain which change mattered.</p></section>
 <p>We screened 400 additional report entries from Anara and raid rankings for Dec 21&ndash;22. Seven Council pulls lasted at least 15 seconds after a 28&ndash;40 s gap. All four below 31 s showed zero Sendariel damage, including three short wipes. All three above 31 s showed attacks. The <a href="https://forever.warcraftlogs.com/reports/LZpgJ7fYtDNATxqM?fight=33&amp;type=casts&amp;hostility=1">Dec 22 wipe</a> lasted just 18.5 seconds and nobody damaged Sendariel. It cannot confirm another silent kill.</p>
 <p>The <a href="https://news.blizzard.com/en-gb/article/24315281/wow-forever-hotfixes-december-18-2026">Dec 17 reset change</a> covers leaving the Emerald Antechamber. The Dec 21 kill shows silence persisted after that change. The observed window concerns the gap between WCL segments. Neither the exact server cutoff nor a later fix is established.</p>
 <hr><p class="tag" id="openers">Earlier investigation &middot; ranks below are from the original sample</p>
@@ -143,7 +171,7 @@
 <tr><td>Distance to Baelin at 10 s</td><td>27.5</td><td>43.2</td></tr>
 <tr><td>Distance to Mave at 10 s</td><td>24.1</td><td>43.0</td></tr>
 </tbody></table></div>
-<p><b>Aggro.</b> No early Taunt, Growl, Mocking Blow, Righteous Defense or Hand of Reckoning cast on Sendariel appeared in the eight silent openings. Four active pulls had one in the first ten seconds. First player damage events in silent pulls ranged from 0.336 to 6.451 s. Melee targets and incoming hits can show pursuit and contact. They cannot reconstruct the server threat table.</p>
+<p><b>Aggro.</b> No early Taunt, Growl, Mocking Blow, Righteous Defense or Hand of Reckoning cast on Sendariel appeared in the original eight silent openings. The later <a href="#repull">kill #67</a> shows Sendariel can stay silent even with an early Taunt. Four active pulls had one in the first ten seconds. First player damage events in silent pulls ranged from 0.336 to 6.451 s. Melee targets and incoming hits can show pursuit and contact. They cannot reconstruct the server threat table.</p>
 <p><b>Guidance.</b> Two additional active kills, <a href="https://forever.warcraftlogs.com/reports/RjWz6tQVMHbG4N1C?fight=38&amp;type=summary">Speed #35</a> and <a href="https://forever.warcraftlogs.com/reports/AyxY2BdjKNR4Fqzh?fight=19&amp;type=summary">#45</a>, had early Lunar Guidance too. Sendariel dealt damage at 1.316 and 3.994 s respectively. The buff alone cannot explain the silence.</p>
 <p><b>Spacing.</b> Baelin and Mave were closer at ten seconds in silent pulls. By then the typical active Sendariel had already attacked. Later positioning may be a consequence of the opening.</p>
 <h2>Ten silent kills in the original top 50</h2>
